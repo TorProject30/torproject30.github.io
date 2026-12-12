@@ -465,6 +465,11 @@
             z-index: 1;
         }
 
+        /* Adatta le tessere OSM al tema scuro senza alterare marker o linee KML */
+        #map-view-container .leaflet-tile-pane {
+            filter: invert(92%) hue-rotate(180deg) brightness(95%) contrast(90%);
+        }
+
         .map-actions {
             display: flex;
             gap: 15px;
@@ -1813,8 +1818,8 @@
 
             if (!mapInstance) {
                 mapInstance = L.map('map-view-container').setView([41.9028, 12.4964], 6);
-                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                    attribution: '&copy; TorusProject & OpenStreetMap contributors',
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '&copy; OpenStreetMap contributors',
                     maxZoom: 19
                 }).addTo(mapInstance);
             } else {
