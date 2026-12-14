@@ -465,11 +465,6 @@
             z-index: 1;
         }
 
-        /* Adatta le tessere OSM al tema scuro senza alterare marker o linee KML */
-        #map-view-container .leaflet-tile-pane {
-            filter: invert(92%) hue-rotate(180deg) brightness(95%) contrast(90%);
-        }
-
         .map-actions {
             display: flex;
             gap: 15px;
@@ -825,7 +820,7 @@
             margin-top: 80px;
         }
 
-        /* STILI PER IL CAPITOLO 1 COLLAPSIBLE */
+        /* STILI PER I CAPITOLI PIEGHEVOLI */
         .chapter-toggle-btn {
             width: 100%;
             background-color: var(--accent-dim);
@@ -1369,9 +1364,21 @@
                         </tr>
                         <tr class="clickable-row" onclick="quickBelzebuSearch('Kundabuffer')">
                             <td style="font-weight: bold; color: var(--accent-color);">Organo Kundabuffer</td>
-                            <td>Adattamento Neurologico / Cervello Triuno</td>
-                            <td>Biologia Evolutiva</td>
-                            <td>Filtro percettivo e risposte adattative primordiali della struttura biologica umana.</td>
+                            <td>Bias Cognitivi / Circuito Dopaminergico</td>
+                            <td>Biologia Evolutiva / Neuroscienze</td>
+                            <td>Filtro percettivo, ricerca di gratificazione immediata e cristallizzazione ereditaria degli automatismi.</td>
+                        </tr>
+                        <tr class="clickable-row" onclick="quickBelzebuSearch('Tricerebrale')">
+                            <td style="font-weight: bold; color: var(--accent-color);">Esseri Tricerebrali</td>
+                            <td>Sistemi Istintivo, Limbico e Neocorticale</td>
+                            <td>Neurobiologia / Sistemica</td>
+                            <td>Architettura a tre centri di elaborazione chiamata a funzionare in coerenza armonica.</td>
+                        </tr>
+                        <tr class="clickable-row" onclick="quickBelzebuSearch('Ilnosoparno')">
+                            <td style="font-weight: bold; color: var(--accent-color);">Processo Ilnosoparno</td>
+                            <td>Equilibrio Dinamico e Autopoiesi Biosferica</td>
+                            <td>Biologia dei Sistemi</td>
+                            <td>Condizione di stabilità energetica che favorisce lo sviluppo delle forme viventi complesse.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -1446,13 +1453,82 @@
                         </div>
                     </div>
 
-                    <!-- CAPITOLO 2 -->
+                    <!-- CAPITOLO 2 CON FUNZIONE MOSTRA/NASCONDI -->
+                    <div style="padding: 20px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 6px;">
+                        <button class="chapter-toggle-btn" onclick="toggleChapter('chap2-content', this)">
+                            <span>Capitolo 2: Anatomia, Biologia ed Evoluzione</span>
+                            <span id="chap2-arrow">▼ Mostra Contenuto</span>
+                        </button>
+                        
+                        <div id="chap2-content" class="chapter-content">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                                <strong style="color: #fff; font-size: 18px;">Bozza Completa Capitolo 2</strong>
+                                <span class="badge active">Bozza Completa</span>
+                            </div>
+
+                            <div style="font-size: 14px; line-height: 1.7; color: var(--text-main);">
+                                
+                                <h4 style="color: var(--accent-color); margin-top: 15px; margin-bottom: 10px; font-size: 16px;">1. L'Architettura dei Tre Cervelli e l'Ilnosoparno Biologico (Dai Microcosmi ai Tetartocosmi)</h4>
+                                <p style="margin-bottom: 12px;">
+                                    Nei <em>Racconti di Belzebù</em>, dopo la stabilizzazione gravitazionale del sistema Terra-Luna mediante l'emissione delle vibrazioni <em>askokinn</em> e il passaggio delle leggi cosmiche al regime <em>Ilnosoparno</em> (un funzionamento relativamente autonomo e auto-sostenuto della biosfera), compaiono sulla superficie terrestre le prime "analogie del Tutto", o <strong>microcosmi</strong> (la flora primordiale), seguiti dai <strong>tetartocosmi</strong> dotati di tre sistemi di centri nervosi indipendenti ("esseri tricerebrali").
+                                </p>
+                                <p style="margin-bottom: 12px;">
+                                    Dal punto di vista della biologia evolutiva e delle neuroscienze moderne, questa tassonomia rispecchia con sorprendente precisione la transizione dall'abiogenesi alla complessità multicellulare, fino all'architettura funzionale del sistema nervoso dei vertebrati superiori:
+                                </p>
+                                <ul style="padding-left: 20px; margin-bottom: 15px; line-height: 1.8;">
+                                    <li style="margin-bottom: 8px;"><strong>Il cervello rettiliano / tronco encefalico e sistema autonomo:</strong> Governato dai ritmi vitali, dall'istinto di sopravvivenza e dalla regolazione omeostatica.</li>
+                                    <li style="margin-bottom: 8px;"><strong>Il sistema limbico / cervello paleo-mammifero:</strong> Sede delle risposte emotive, della memoria affettiva e della reattività immediata agli stimoli ambientali.</li>
+                                    <li style="margin-bottom: 8px;"><strong>La neocorteccia:</strong> Struttura deputata all'astrazione, all'analisi logica e al potenziale sviluppo di una cognizione riflessiva superiore.</li>
+                                </ul>
+
+                                <div style="background: rgba(88, 166, 255, 0.05); border-left: 3px solid var(--accent-color); padding: 12px 16px; margin: 15px 0; border-radius: 0 4px 4px 0;">
+                                    <strong style="color: #fff;">La Sintesi:</strong> La definizione gurdjieffiana di "essere tricerebrale" anticipa la visione sistemica delle neuroscienze contemporanee: l'essere umano non è un'unità monolitica, bensì un ecosistema neurobiologico composto da tre centri di elaborazione distinti che devono operare in coerenza armonica per generare una reale consapevolezza oggettiva.
+                                </div>
+
+                                <h4 style="color: var(--accent-color); margin-top: 25px; margin-bottom: 10px; font-size: 16px;">2. Il Meccanismo dell'Organo Kundabuffer: Il Filtro Percettivo Adattativo</h4>
+                                <p style="margin-bottom: 12px;">
+                                    Nel Capitolo 10 dell'opera, Gurdjieff introduce uno dei passaggi più emblematici dell'intera cosmologia: l'innesto provvisorio dell'<strong>organo kundabuffer</strong> alla base della colonna vertebrale (alla radice dell'antica struttura caudale) da parte dell'Altissima Commissione coordinata dall'Arcangelo Luisos. Lo scopo dichiarato è impedire che gli esseri umani comprendano prematuramente la propria funzione cosmica (sostenere l'equilibrio energetico dei satelliti <em>Lunderperzo</em>/Luna e <em>Anulios</em>) prima di aver maturato la necessaria stabilità interiore. Le proprietà di questo organo alterano la percezione facendo apparire l'irreale come reale e legando ogni impressione ripetuta a una ricerca automatica di piacere e auto-soddisfazione.
+                                </p>
+                                <p style="margin-bottom: 12px;">
+                                    In chiave neurobiologica ed evoluzionistica, il <em>Kundabuffer</em> descrive la comparsa di un <strong>filtro percettivo ed edonico di sopravvivenza</strong>:
+                                </p>
+                                <ul style="padding-left: 20px; margin-bottom: 15px; line-height: 1.8;">
+                                    <li style="margin-bottom: 8px;"><strong>I bias cognitivi e la simulazione predittiva:</strong> La neuroscienza cognitiva dimostra che il cervello non registra la realtà "così com'è", ma costruisce un modello predittivo filtrato da euristiche evolutive utili a ridurre il dispendio energetico e a proteggere l'organismo dallo shock dell'ignoto.</li>
+                                    <li style="margin-bottom: 8px;"><strong>Il circuito dopaminergico della ricompensa:</strong> La ricerca compulsiva di gratificazione immediata e di auto-tranquillizzazione corrisponde al meccanismo neurochimico attraverso cui gli stimoli ripetuti consolidano abitudini automatiche, sostituendo l'indagine oggettiva con il riflesso condizionato.</li>
+                                    <li style="margin-bottom: 8px;"><strong>Il residuo vestigiale (coccige e sistema nervoso enterico/autonomo):</strong> Il riferimento anatomico alla "radice della coda" richiama la transizione evolutiva dei primati verso la postura eretta, in cui il coccige rimane traccia vestigiale di un'antica architettura morfologica mentre i plessi nervosi inferiori continuano a governare gli impulsi istintivi e viscerali.</li>
+                                </ul>
+
+                                <h4 style="color: var(--accent-color); margin-top: 25px; margin-bottom: 10px; font-size: 16px;">3. La Rimozione dell'Organo e la Cristallizzazione Ereditaria degli Automatismi</h4>
+                                <p style="margin-bottom: 12px;">
+                                    Secondo la narrazione di Belzebù, trascorsi tre anni secondo il calcolo oggettivo del tempo, l'Altissima Commissione — guidata dall'Arci-Serafino Sevotephtra — verifica che l'equilibrio orbitale dei satelliti non richiede più quel palliativo e procede alla <strong>rimozione definitiva dell'organo kundabuffer</strong>. Tuttavia, pur essendo scomparso l'organo fisico, le <strong>conseguenze delle sue proprietà</strong> avevano già iniziato a cristallizzarsi nello psichismo umano e a trasmettersi di generazione in generazione come una sorta di "seconda natura".
+                                </p>
+                                <p style="margin-bottom: 12px;">
+                                    Nella biologia e nella psicologia contemporanea, questo fenomeno trova riscontro in tre meccanismi ben documentati:
+                                </p>
+                                <ul style="padding-left: 20px; margin-bottom: 15px; line-height: 1.8;">
+                                    <li style="margin-bottom: 8px;"><strong>Ereditarietà epigenetica e comportamentale:</strong> Esperienze ambientali, risposte allo stress e modelli adattativi possono lasciare tracce regolative sull'espressione genica e venire trasmessi culturalmente e neurobiologicamente attraverso l'apprendimento precoce.</li>
+                                    <li style="margin-bottom: 8px;"><strong>Plasticità sinaptica (Legge di Hebb):</strong> I circuiti neuronali attivati ripetutamente si rafforzano fisicamente; una volta consolidata una rete di abitudini difensive (egoismo, vanità, auto-giustificazione), essa continua a operare per inerzia anche quando lo stimolo originario che l'aveva generata non esiste più.</li>
+                                    <li style="margin-bottom: 8px;"><strong>Il "secondo satellite" dimenticato (<em>Anulios</em> / <em>Kimespai</em>):</strong> La perdita della percezione sottile fa sì che l'uomo contemporaneo riconosca soltanto il corpo maggiore (la Luna) e ignori le componenti più fini o secondarie del proprio ambiente cosmico e interiore, scambiando ciò che è reale per un'illusione e viceversa.</li>
+                                </ul>
+
+                                <h4 style="color: var(--accent-color); margin-top: 25px; margin-bottom: 10px; font-size: 16px;">4. Sintesi della Realtà Ricostruita: Il Modello Neuro-Evolutivo "Ilnosoparno-Kundabuffer"</h4>
+                                <p style="margin-bottom: 12px;">
+                                    Integrando l'antropologia cosmica dei <em>Racconti di Belzebù</em> con la biologia evolutiva e le scienze cognitive, emerge una lettura coerente dell'evoluzione umana:
+                                </p>
+                                <p style="margin-bottom: 0; background: rgba(18, 24, 36, 0.8); border: 1px solid var(--border-color); padding: 15px; border-radius: 6px;">
+                                    Comparsa in una biosfera ormai stabilizzata (<em>Ilnosoparno</em>), la specie umana si è sviluppata come un sistema complesso a tre centri (istintivo, emotivo e cognitivo), dotato in potenza di tutte le facoltà necessarie per una comprensione oggettiva della realtà. Per proteggere questo organismo ancora fragile dal trauma di una consapevolezza prematura, l'evoluzione ha attivato un potente filtro adattativo (<em>Kundabuffer</em>): un insieme di bias percettivi, riflessi condizionati e circuiti di gratificazione immediata. Anche dopo il superamento di quella fase primordiale, tali schemi si sono cristallizzati nella cultura e nelle abitudini neurali della specie, trasformando un meccanismo temporaneo di difesa in un automatismo cronico. Il "risveglio" dell'uomo moderno consiste dunque nel riconoscere e disattivare volontariamente queste cristallizzazioni ereditarie, riportando i tre cervelli al loro funzionamento armonico originario.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CAPITOLO 3 -->
                     <div style="padding: 15px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 6px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                            <strong style="color: #fff;">Capitolo 2: Anatomia, Biologia ed Evoluzione</strong>
+                            <strong style="color: #fff;">Capitolo 3: Cicli Storici, Civiltà e Trasmissione del Sapere</strong>
                             <span class="badge progressing">In Sviluppo</span>
                         </div>
-                        <p style="font-size: 13px; color: var(--text-muted); margin: 0;">Analisi della struttura corporea originaria, funzioni neurologiche residue e l'organo Kundabuffer.</p>
+                        <p style="font-size: 13px; color: var(--text-muted); margin: 0;">Analisi delle civiltà antiche, della perdita delle leggi cosmiche fondamentali e dei tentativi di riequilibrio.</p>
                     </div>
 
                 </div>
@@ -1747,7 +1823,7 @@
                 chapter: "Capitolo 1: La Genesi Ignea",
                 snippet: "...la cometa Kondur intersecò l'orbita terrestre provocando una terribile catastrofe e lo stacco di frammenti...",
                 science: "Protopianeta Theia (Giant Impact Hypothesis)",
-                desc: "Platetesimo o corpo anomalo ad alta eccentricità la cui collisione con la proto-Terra ha generato la Luna."
+                desc: "Planetesimo o corpo anomalo ad alta eccentricità la cui collisione con la proto-Terra ha generato la Luna."
             },
             {
                 term: "Luna",
@@ -1758,10 +1834,24 @@
             },
             {
                 term: "Kundabuffer",
-                chapter: "Capitolo 2: Anatomia ed Evoluzione",
-                snippet: "...per gestire la percezione degli esseri viventi e la transizione energetica fu introdotto l'organo Kundabuffer...",
-                science: "Struttura Neurologica Primordiale / Adattamento Evolutivo",
-                desc: "Filtro biologico e meccanismo adattativo della percezione e risposta sensoriale."
+                chapter: "Capitolo 2: Anatomia, Biologia ed Evoluzione",
+                snippet: "...innestare laggiù a titolo provvisorio nella presenza generale di ogni essere tricerebrale un certo organo... le conseguenze delle sue proprietà avevano già cominciato a cristallizzarsi...",
+                science: "Bias Cognitivi, Circuiti di Gratificazione e Plasticità Epigenetica",
+                desc: "Filtro percettivo ed edonico primordiale i cui schemi automatizzati tendono a cristallizzarsi e trasmettersi."
+            },
+            {
+                term: "Tricerebrale",
+                chapter: "Capitolo 2: Anatomia, Biologia ed Evoluzione",
+                snippet: "...i microcosmi si aggregarono a costituire varie forme di tetartocosmi a tre sistemi di cervelli...",
+                science: "Integrazione Neurobiologica (Istinto, Emozione, Cognizione)",
+                desc: "Architettura funzionale a tre centri di elaborazione che necessitano di coordinamento per la ragione oggettiva."
+            },
+            {
+                term: "Ilnosoparno",
+                chapter: "Capitolo 2: Anatomia, Biologia ed Evoluzione",
+                snippet: "...quando le due leggi cosmiche fondamentali funzionano in maniera ilnosoparniana... apparvero le analogie del Tutto...",
+                science: "Autopoiesi e Stabilizzazione della Biosfera",
+                desc: "Regime di equilibrio dinamico auto-sostenuto che consente lo sviluppo della complessità biologica."
             }
         ];
 
@@ -1818,8 +1908,8 @@
 
             if (!mapInstance) {
                 mapInstance = L.map('map-view-container').setView([41.9028, 12.4964], 6);
-                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                    attribution: '&copy; OpenStreetMap contributors',
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+                    attribution: '&copy; TorusProject & OpenStreetMap contributors',
                     maxZoom: 19
                 }).addTo(mapInstance);
             } else {
