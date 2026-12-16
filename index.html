@@ -96,6 +96,62 @@
             }
         }
 
+        .lang-switcher-position {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            left: 15px;
+            z-index: 100;
+            user-select: none;
+        }
+
+        .lang-switcher-box {
+            background-color: var(--bg-color);
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            padding: 3px;
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .lang-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            border-radius: 3px;
+            padding: 3px 7px;
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 11px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+        }
+
+        .lang-btn:hover {
+            color: #fff;
+            background-color: rgba(88, 166, 255, 0.12);
+        }
+
+        .lang-btn.active {
+            background-color: var(--accent-dim);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 2px 6px;
+        }
+
+        @media (max-width: 960px) {
+            .lang-switcher-position {
+                position: relative;
+                top: 0;
+                transform: none;
+                left: 0;
+                margin-bottom: 10px;
+            }
+        }
+
         .brand-header-container {
             position: relative;
             display: flex;
@@ -820,7 +876,7 @@
             margin-top: 80px;
         }
 
-        /* STILI PER I CAPITOLI PIEGHEVOLI */
+        /* STILI PER IL CAPITOLO 1 COLLAPSIBLE */
         .chapter-toggle-btn {
             width: 100%;
             background-color: var(--accent-dim);
@@ -859,10 +915,19 @@
 <body>
 
     <header>
+        <!-- SELETTORE LINGUA (IT / EN / ES) -->
+        <div class="lang-switcher-position">
+            <div class="lang-switcher-box" role="group" aria-label="Language switcher">
+                <button type="button" id="lang-btn-it" class="lang-btn active" onclick="setLanguage('it')">IT</button>
+                <button type="button" id="lang-btn-en" class="lang-btn" onclick="setLanguage('en')">EN</button>
+                <button type="button" id="lang-btn-es" class="lang-btn" onclick="setLanguage('es')">ES</button>
+            </div>
+        </div>
+
         <!-- CONTATORE VISITE CLOUD CONDIVISO -->
         <div class="header-counter-position">
             <div class="visite-totali-box">
-                <div class="visite-totali-header">Visite:</div>
+                <div class="visite-totali-header" data-i18n="visits_label">Visite:</div>
                 <div class="visite-totali-digits" id="counter-digits">
                     <div class="visite-totali-digit">0</div>
                     <div class="visite-totali-digit">0</div>
@@ -895,10 +960,10 @@
         </div>
         
         <nav>
-            <a id="nav-home" onclick="showSection('home')">❖ Home</a>
-            <a id="nav-ricerca" onclick="showSection('ricerca')">⚚ Linee di Ricerca</a>
-            <a id="nav-mappe" onclick="showSection('mappe')">🌐 Mappe Earth</a>
-            <a id="nav-contatti" onclick="showSection('contatti')">✉ Contatti</a>
+            <a id="nav-home" onclick="showSection('home')" data-i18n="nav_home">❖ Home</a>
+            <a id="nav-ricerca" onclick="showSection('ricerca')" data-i18n="nav_ricerca">⚚ Linee di Ricerca</a>
+            <a id="nav-mappe" onclick="showSection('mappe')" data-i18n="nav_mappe">🌐 Mappe Earth</a>
+            <a id="nav-contatti" onclick="showSection('contatti')" data-i18n="nav_contatti">✉ Contatti</a>
         </nav>
     </header>
 
@@ -907,43 +972,43 @@
         <!-- SEZIONE HOME -->
         <div id="section-home" class="page-section active-section">
             <div class="hero">
-                <h1>Studio della Dinamica e della Meccanica della Coscienza</h1>
+                <h1 data-i18n="home_h1">Studio della Dinamica e della Meccanica della Coscienza</h1>
                 <div class="symbol-separator">⊙ ─── ⊗ ─── ⊙</div>
-                <p>Un centro indipendente di indagine geometrico-frequenziale sul territorio, dedicato all'analisi dei sistemi oscillatori armonici e allo sviluppo della consapevolezza oggettiva.</p>
-                <div class="status-bar"><div class="status-dot"></div>Laboratorio Attivo &bull; Acquisizione Dati</div>
+                <p data-i18n="home_hero_p">Un centro indipendente di indagine geometrico-frequenziale sul territorio, dedicato all'analisi dei sistemi oscillatori armonici e allo sviluppo della consapevolezza oggettiva.</p>
+                <div class="status-bar"><div class="status-dot"></div><span data-i18n="home_status">Laboratorio Attivo &bull; Acquisizione Dati</span></div>
             </div>
 
-            <h2 class="section-title">Assi Principali di Indagine</h2>
+            <h2 class="section-title" data-i18n="home_axes_title">Assi Principali di Indagine</h2>
             <div class="grid">
                 <div class="card" onclick="showSection('bentov-detail')" style="cursor: pointer;">
-                    <div class="card-meta"><span>🌀</span> Asse Frequenziale / Modello Toro</div>
-                    <h3>Dinamiche di Risonanza e Campi Orgonici</h3>
-                    <p>Studio dei vettori energetici e dei flussi d'onda che governano l'interazione tra spazio geografico e biologia. Integrazione applicata delle intuizioni meccaniche di Wilhelm Reich ed Itzhak Bentov sull'universo vibratorio autosostenuto.</p>
-                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;">➔ Clicca per aprire la Mappatura Onde Bentov</p>
+                    <div class="card-meta"><span>🌀</span> <span data-i18n="card_bentov_meta">Asse Frequenziale / Modello Toro</span></div>
+                    <h3 data-i18n="card_bentov_h3">Dinamiche di Risonanza e Campi Orgonici</h3>
+                    <p data-i18n="card_bentov_p">Studio dei vettori energetici e dei flussi d'onda che governano l'interazione tra spazio geografico e biologia. Integrazione applicata delle intuizioni meccaniche di Wilhelm Reich ed Itzhak Bentov sull'universo vibratorio autosostenuto.</p>
+                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;" data-i18n="cta_bentov">➔ Clicca per aprire la Mappatura Onde Bentov</p>
                 </div>
                 <div class="card" onclick="showSection('precessionale-detail')" style="cursor: pointer;">
-                    <div class="card-meta"><span>🪐</span> Asse Astrofisico / Frequenze Planetarie</div>
-                    <h3>Trattato Armonia Precessionale del Sistema Solare</h3>
-                    <p>Studio acustico-matematico sulle risonanze orbitali scalate in frequenze udibili. Indagine sull'influenza del Grande Anno Platonico (25.920 anni) e del respiro magnetico solare (ciclo undecennale) applicati come modello di armonizzazione per la macchina biologica.</p>
-                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;">➔ Clicca per aprire il Trattato e il Sintetizzatore Armonico</p>
+                    <div class="card-meta"><span>🪐</span> <span data-i18n="card_prc_meta">Asse Astrofisico / Frequenze Planetarie</span></div>
+                    <h3 data-i18n="card_prc_h3">Trattato Armonia Precessionale del Sistema Solare</h3>
+                    <p data-i18n="card_prc_p">Studio acustico-matematico sulle risonanze orbitali scalate in frequenze udibili. Indagine sull'influenza del Grande Anno Platonico (25.920 anni) e del respiro magnetico solare (ciclo undecennale) applicati come modello di armonizzazione per la macchina biologica.</p>
+                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;" data-i18n="cta_prc">➔ Clicca per aprire il Trattato e il Sintetizzatore Armonico</p>
                 </div>
                 <div class="card" onclick="openAnomaliesMap()" style="cursor: pointer;">
-                    <div class="card-meta"><span>📐</span> Asse Matrice / Geometria Territoriale</div>
-                    <h3>Sistemi di Coordinate e Punti di Interesse</h3>
-                    <p>Mappatura matematica e tracciamento geometrico delle anomalie del terreno. Strutturazione di un database cartografico centralizzato per l'osservazione tridimensionale e la triangolazione dei nodi di flusso planetari.</p>
-                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;">➔ Clicca per aprire Anomalie e Nodi Energetici</p>
+                    <div class="card-meta"><span>📐</span> <span data-i18n="card_mat_meta">Asse Matrice / Geometria Territoriale</span></div>
+                    <h3 data-i18n="card_mat_h3">Sistemi di Coordinate e Punti di Interesse</h3>
+                    <p data-i18n="card_mat_p">Mappatura matematica e tracciamento geometrico delle anomalie del terreno. Strutturazione di un database cartografico centralizzato per l'osservazione tridimensionale e la triangolazione dei nodi di flusso planetari.</p>
+                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;" data-i18n="cta_mat">➔ Clicca per aprire Anomalie e Nodi Energetici</p>
                 </div>
                 <div class="card" onclick="showSection('gur-detail')" style="cursor: pointer;">
-                    <div class="card-meta"><span>⚙️</span> Asse Meccanico / Ottava Universale</div>
-                    <h3>Leggi del Risveglio e Osservazione Oggettiva</h3>
-                    <p>Studio rigoroso della macchina humana e delle leggi cosmiche (Legge del Tre e del Sette) basato sull'approccio del "Lavoro". Analisi dei processi di transizione energetica e della meccanica delle ottave.</p>
-                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;">➔ Clicca per aprire la scheda GUR-07M</p>
+                    <div class="card-meta"><span>⚙️</span> <span data-i18n="card_gur_meta">Asse Meccanico / Ottava Universale</span></div>
+                    <h3 data-i18n="card_gur_h3">Leggi del Risveglio e Osservazione Oggettiva</h3>
+                    <p data-i18n="card_gur_p">Studio rigoroso della macchina humana e delle leggi cosmiche (Legge del Tre e del Sette) basato sull'approccio del "Lavoro". Analisi dei processi di transizione energetica e della meccanica delle ottave.</p>
+                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;" data-i18n="cta_gur">➔ Clicca per aprire la scheda GUR-07M</p>
                 </div>
                 <div class="card" onclick="showSection('belzebu-detail')" style="cursor: pointer;">
-                    <div class="card-meta"><span>📖</span> Asse Cosmologico / Mitopoiesi Scientificamente Orientata</div>
-                    <h3>Saggio Integrato: La Scienza nei Racconti di Belzebù</h3>
-                    <p>Ricerca testuale e correlazione sistematica tra il lessico di Gurdjieff e le scoperte dell'astrofisica, geologia planetaria e biologia evolutiva contemporanea.</p>
-                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;">➔ Clicca per aprire il Saggio e il Motore di Ricerca</p>
+                    <div class="card-meta"><span>📖</span> <span data-i18n="card_bel_meta">Asse Cosmologico / Mitopoiesi Scientificamente Orientata</span></div>
+                    <h3 data-i18n="card_bel_h3">Saggio Integrato: La Scienza nei Racconti di Belzebù</h3>
+                    <p data-i18n="card_bel_p">Ricerca testuale e correlazione sistematica tra il lessico di Gurdjieff e le scoperte dell'astrofisica, geologia planetaria e biologia evolutiva contemporanea.</p>
+                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;" data-i18n="cta_bel">➔ Clicca per aprire il Saggio e il Motore di Ricerca</p>
                 </div>
             </div>
         </div>
@@ -951,12 +1016,12 @@
         <!-- SEZIONE LINEE DI RICERCA -->
         <div id="section-ricerca" class="page-section">
             <div class="hero">
-                <h1>Programmi di Sviluppo e Protocolli Tecnici</h1>
+                <h1 data-i18n="ric_h1">Programmi di Sviluppo e Protocolli Tecnici</h1>
                 <div class="symbol-separator">⊙ ─── ⊗ ─── ⊙</div>
-                <p>Monitoraggio permanente dei vettori di studio teorico-sperimentali attivi presso il centro.</p>
+                <p data-i18n="ric_p">Monitoraggio permanente dei vettori di studio teorico-sperimentali attivi presso il centro.</p>
             </div>
 
-            <h2 class="section-title">Matrice dello Stato Ricerche</h2>
+            <h2 class="section-title" data-i18n="ric_matrix_title">Matrice dello Stato Ricerche</h2>
             <table class="research-table">
                 <thead>
                     <tr>
@@ -1016,7 +1081,7 @@
                 </tbody>
             </table>
 
-            <h2 class="section-title">Approfondimento dei Protocolli</h2>
+            <h2 class="section-title" data-i18n="ric_deep_title">Approfondimento dei Protocolli</h2>
             <div class="grid">
                 <div class="card" onclick="showSection('bentov-detail')" style="cursor: pointer;">
                     <div class="card-meta"><span>🌀</span> Protocollo Strumentale TOR-01A</div>
@@ -1053,39 +1118,39 @@
 
         <!-- SCHEDA DI APPROFONDIMENTO PRC-25K -->
         <div id="section-precessionale-detail" class="page-section">
-            <button class="btn-back" onclick="showSection('ricerca')">⬅ Torna alle Linee di Ricerca</button>
+            <button class="btn-back" onclick="showSection('ricerca')" data-i18n="btn_back_ricerca">⬅ Torna alle Linee di Ricerca</button>
             
             <div class="hero">
-                <h1>Armonia Precessionale Cosmica</h1>
+                <h1 data-i18n="prc_h1">Armonia Precessionale Cosmica</h1>
                 <div class="symbol-separator">⊙ ─── ⊗ ─── ⊙</div>
-                <p>Protocollo Operativo PRC-25K &bull; Trattato Scientifico, Sintetizzatore Planetario e Generatore di Risonanze</p>
+                <p data-i18n="prc_sub">Protocollo Operativo PRC-25K &bull; Trattato Scientifico, Sintetizzatore Planetario e Generatore di Risonanze</p>
             </div>
 
             <div class="card" style="margin-top: 30px; border-color: var(--accent-color);">
                 <div class="card-meta"><span>📄</span> Documento Ufficiale - PRC-25K</div>
-                <h3>Trattato Armonia Precessionale del Sistema Solare (PDF)</h3>
-                <p style="margin-bottom: 20px;">Consulta o scarica il trattato teorico completo sull'armonia delle orbite, il Grande Anno Platonico ed i cicli di risonanza cosmica.</p>
+                <h3 data-i18n="prc_pdf_h3">Trattato Armonia Precessionale del Sistema Solare (PDF)</h3>
+                <p style="margin-bottom: 20px;" data-i18n="prc_pdf_p">Consulta o scarica il trattato teorico completo sull'armonia delle orbite, il Grande Anno Platonico ed i cicli di risonanza cosmica.</p>
                 
                 <div style="display: flex; flex-direction: row; gap: 15px; flex-wrap: wrap;">
                     <a href="documenti/TRATTATO%20ARMONIA%20PRECEZIONALE%20DEL%20SISTEMA%20SOLARE.pdf" target="_blank" class="btn-action">
-                        📖 Apri PDF in una Nuova Scheda
+                        <span data-i18n="btn_open_pdf">📖 Apri PDF in una Nuova Scheda</span>
                     </a>
                     <a href="documenti/TRATTATO%20ARMONIA%20PRECEZIONALE%20DEL%20SISTEMA%20SOLARE.pdf" download class="btn-action" style="background-color: var(--border-color); color: #fff;">
-                        📥 Scarica Documento PDF
+                        <span data-i18n="btn_dl_pdf">📥 Scarica Documento PDF</span>
                     </a>
                 </div>
             </div>
 
             <div class="card">
                 <div class="card-meta"><span>🎛️</span> Generatore Frequenziale Interattivo</div>
-                <h3>Sintetizzatore Armonico del Sistema Solare</h3>
-                <p style="margin-bottom: 20px;">Sperimenta direttamente le risonanze planetarie scalate in frequenza audio. Seleziona il sistema di intonazione desiderato e miscela le frequenze dei singoli corpi celesti.</p>
+                <h3 data-i18n="synth_h3">Sintetizzatore Armonico del Sistema Solare</h3>
+                <p style="margin-bottom: 20px;" data-i18n="synth_p">Sperimenta direttamente le risonanze planetarie scalate in frequenza audio. Seleziona il sistema di intonazione desiderato e miscela le frequenze dei singoli corpi celesti.</p>
 
                 <div class="synth-controls-global">
                     <button id="btn-play" class="btn-synth-play">AVVIA AUDIO</button>
 
                     <div class="synth-control-group">
-                        <label for="scale-select">Sistema di Intonazione / Scala</label>
+                        <label for="scale-select" data-i18n="synth_scale_lbl">Sistema di Intonazione / Scala</label>
                         <select id="scale-select">
                             <option value="cousto">Ottava Cosmica di Cousto (Frequenze Reali)</option>
                             <option value="432hz">Scala Aurea Pitagorica (A4 = 432 Hz)</option>
@@ -1095,12 +1160,12 @@
                     </div>
 
                     <div class="synth-control-group">
-                        <label for="master-volume">Volume Generale</label>
+                        <label for="master-volume" data-i18n="synth_vol_lbl">Volume Generale</label>
                         <input type="range" id="master-volume" min="0" max="1" step="0.01" value="0.5">
                     </div>
 
                     <div class="synth-control-group">
-                        <label for="orbit-mod">Modulazione Orbitale (Respiro AM)</label>
+                        <label for="orbit-mod" data-i18n="synth_am_lbl">Modulazione Orbitale (Respiro AM)</label>
                         <select id="orbit-mod">
                             <option value="on">Attiva</option>
                             <option value="off">Disattiva</option>
@@ -1121,12 +1186,12 @@
 
         <!-- SCHEDA DI APPROFONDIMENTO BENTOV -->
         <div id="section-bentov-detail" class="page-section">
-            <button class="btn-back" onclick="showSection('ricerca')">⬅ Torna alle Linee di Ricerca</button>
+            <button class="btn-back" onclick="showSection('ricerca')" data-i18n="btn_back_ricerca">⬅ Torna alle Linee di Ricerca</button>
             
             <div class="hero">
-                <h1>Mappatura Onde Bentov</h1>
+                <h1 data-i18n="bentov_h1">Mappatura Onde Bentov</h1>
                 <div class="symbol-separator">⊙ ─── ⊗ ─── ⊙</div>
-                <p>Protocollo Strumentale TOR-01A &bull; Analisi dei Ritmi di Risonanza Fisiologica e Universo Toroidale</p>
+                <p data-i18n="bentov_sub">Protocollo Strumentale TOR-01A &bull; Analisi dei Ritmi di Risonanza Fisiologica e Universo Toroidale</p>
             </div>
 
             <div class="card" style="margin-top: 30px;">
@@ -1185,12 +1250,12 @@
 
         <!-- SCHEDA DI APPROFONDIMENTO GUR-07M -->
         <div id="section-gur-detail" class="page-section">
-            <button class="btn-back" onclick="showSection('ricerca')">⬅ Torna alle Linee di Ricerca</button>
+            <button class="btn-back" onclick="showSection('ricerca')" data-i18n="btn_back_ricerca">⬅ Torna alle Linee di Ricerca</button>
             
             <div class="hero">
-                <h1>Meccanica delle Ottave e Leggi Cosmiche</h1>
+                <h1 data-i18n="gur_h1">Meccanica delle Ottave e Leggi Cosmiche</h1>
                 <div class="symbol-separator">⊙ ─── ⊗ ─── ⊙</div>
-                <p>Protocollo Operativo GUR-07M &bull; Tavole Analitiche, Scala degli Idrogeni e Raggio di Creazione</p>
+                <p data-i18n="gur_sub">Protocollo Operativo GUR-07M &bull; Tavole Analitiche, Scala degli Idrogeni e Raggio di Creazione</p>
             </div>
 
             <div class="card" style="margin-top: 30px;">
@@ -1312,22 +1377,22 @@
 
         <!-- SCHEDA DI APPROFONDIMENTO BEL-02S -->
         <div id="section-belzebu-detail" class="page-section">
-            <button class="btn-back" onclick="showSection('ricerca')">⬅ Torna alle Linee di Ricerca</button>
+            <button class="btn-back" onclick="showSection('ricerca')" data-i18n="btn_back_ricerca">⬅ Torna alle Linee di Ricerca</button>
             
             <div class="hero">
-                <h1>Saggio Integrato: La Scienza nei Racconti di Belzebù</h1>
+                <h1 data-i18n="bel_h1">Saggio Integrato: La Scienza nei Racconti di Belzebù</h1>
                 <div class="symbol-separator">⊙ ─── ⊗ ─── ⊙</div>
-                <p>Protocollo Operativo BEL-02S &bull; Struttura di Ricerca Testuale, Mappatura Concettuale e Correlazione Scientifico-Mitologica</p>
+                <p data-i18n="bel_sub">Protocollo Operativo BEL-02S &bull; Struttura di Ricerca Testuale, Mappatura Concettuale e Correlazione Scientifico-Mitologica</p>
             </div>
 
             <div class="card" style="margin-top: 30px;">
                 <div class="card-meta"><span>🔍</span> Struttura di Ricerca e Consultazione Testuale</div>
-                <h3>Modulo di Ricerca nel Libro</h3>
+                <h3 data-i18n="bel_search_h3">Modulo di Ricerca nel Libro</h3>
                 <p style="margin-bottom: 20px;">Inserisci un termine o concetto gurdjieffiano (es. <em>Kondur</em>, <em>Luna</em>, <em>Kundabuffer</em>) per estrarre il contesto testuale e le correlazioni con la scienza contemporanea.</p>
 
                 <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
-                    <input type="text" id="belzebu-search-input" class="form-control" style="flex: 1; min-width: 200px;" placeholder="Cerca nel testo (es. Kondur, Luna, Kundabuffer)...">
-                    <button class="btn-action" onclick="runBelzebuSearch()">🔍 Cerca Concetto</button>
+                    <input type="text" id="belzebu-search-input" class="form-control" style="flex: 1; min-width: 200px;" placeholder="Cerca nel testo (es. Kondur, Luna, Kundabuffer)..." data-i18n-placeholder="bel_search_ph">
+                    <button class="btn-action" onclick="runBelzebuSearch()" data-i18n="bel_search_btn">🔍 Cerca Concetto</button>
                 </div>
 
                 <div id="belzebu-search-results" style="background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 6px; padding: 15px; min-height: 80px;">
@@ -1337,7 +1402,7 @@
 
             <div class="card">
                 <div class="card-meta"><span>🧬</span> Mappatura Concettuale Integrata</div>
-                <h3>Matrice di Correlazione Tradizione / Scienza</h3>
+                <h3 data-i18n="bel_matrix_h3">Matrice di Correlazione Tradizione / Scienza</h3>
                 <p style="margin-bottom: 20px;">Prospetto sistematico dei termini gurdjieffiani e delle corrispettive teorie dell'astrofisica, della geologia e della biologia moderna.</p>
 
                 <table class="research-table">
@@ -1386,7 +1451,7 @@
 
             <div class="card">
                 <div class="card-meta"><span>📚</span> Indice dei Capitoli del Saggio</div>
-                <h3>Piano dell'Opera e Testo Integrato</h3>
+                <h3 data-i18n="bel_chapters_h3">Piano dell'Opera e Testo Integrato</h3>
                 
                 <div style="display: flex; flex-direction: column; gap: 20px; margin-top: 15px;">
                     
@@ -1542,13 +1607,13 @@
         <!-- SEZIONE MAPPE EARTH -->
         <div id="section-mappe" class="page-section">
             <div class="hero">
-                <h1>Mappe Earth &bull; Archivio KML Territoriale</h1>
+                <h1 data-i18n="map_h1">Mappe Earth &bull; Archivio KML Territoriale</h1>
                 <div class="symbol-separator">⊙ ─── ⊗ ─── ⊙</div>
-                <p>Database cartografico centralizzato per l'osservazione tridimensionale, la triangolazione dei nodi di flusso planetari e l'analisi geometrica del terreno.</p>
+                <p data-i18n="map_sub">Database cartografico centralizzato per l'osservazione tridimensionale, la triangolazione dei nodi di flusso planetari e l'analisi geometrica del terreno.</p>
                 <div class="status-bar"><div class="status-dot"></div>Sistema Satellitare &bull; Viewer KML Attivo</div>
             </div>
 
-            <h2 class="section-title">Elenco Ricerche Territoriali (Database KML)</h2>
+            <h2 class="section-title" data-i18n="map_list_title">Elenco Ricerche Territoriali (Database KML)</h2>
             <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">Clicca su una ricerca nella tabella per visionare direttamente il file KML nella mappa interattiva sottostante o scaricarlo.</p>
             
             <table class="research-table">
@@ -1624,15 +1689,15 @@
         <!-- SEZIONE CONTATTI -->
         <div id="section-contatti" class="page-section">
             <div class="hero">
-                <h1>Canali di Interazione e Inoltro Dati</h1>
+                <h1 data-i18n="cnt_h1">Canali di Interazione e Inoltro Dati</h1>
                 <div class="symbol-separator">⊙ ─── ⊗ ─── ⊙</div>
-                <p>Interfaccia di invio riservato per dataset, allegati, immagini e segnalazioni. I materiali inviati verranno esaminati in modo riservato per l'eventuale integrazione nelle sezioni di ricerca.</p>
+                <p data-i18n="cnt_sub">Interfaccia di invio riservato per dataset, allegati, immagini e segnalazioni. I materiali inviati verranno esaminati in modo riservato per l'eventuale integrazione nelle sezioni di ricerca.</p>
             </div>
 
-            <h2 class="section-title">Inoltro Riservato Comunicazioni</h2>
+            <h2 class="section-title" data-i18n="cnt_form_title">Inoltro Riservato Comunicazioni</h2>
             <div class="contact-grid">
                 <div class="info-panel">
-                    <h3>Linee Guida per i Contributi</h3>
+                    <h3 data-i18n="cnt_guide_h3">Linee Guida per i Contributi</h3>
                     <p>Al fine di ottimizzare l'elaborazione dei flussi informativi, ti preghiamo di attenerti ai criteri di osservazione oggettiva e accuratezza dei dati.</p>
                     <p style="font-size: 13px; color: var(--text-muted); margin-top: 20px;">
                         ✔ Comunicazione protetta tramite modulo riservato.<br>
@@ -1648,15 +1713,15 @@
                         <input type="hidden" name="_captcha" value="false">
 
                         <div class="form-group">
-                            <label for="name">Identificativo / Pseudonimo Operatore</label>
+                            <label for="name" data-i18n="cnt_lbl_name">Identificativo / Pseudonimo Operatore</label>
                             <input type="text" id="name" name="Nome_Operatore" class="form-control" placeholder="Es. Operatore 07" required>
                         </div>
                         <div class="form-group">
-                            <label for="email">Canale Email di Risposta (Invisibile al pubblico)</label>
+                            <label for="email" data-i18n="cnt_lbl_email">Canale Email di Risposta (Invisibile al pubblico)</label>
                             <input type="email" id="email" name="Email_Contatto" class="form-control" placeholder="nome@esempio.com" required>
                         </div>
                         <div class="form-group">
-                            <label for="ambito">Sezione / Ambito del Contributo</label>
+                            <label for="ambito" data-i18n="cnt_lbl_ambito">Sezione / Ambito del Contributo</label>
                             <select id="ambito" name="Sezione_Destinazione" class="form-control">
                                 <option value="Onde Bentov / Asse Frequenziale">TOR-01A - Mappatura Onde Bentov</option>
                                 <option value="Armonia Precessionale / Asse Astrofisico">PRC-25K - Trattato Armonia Precessionale</option>
@@ -1667,7 +1732,7 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="message">Messaggio / Dati da Inviare</label>
+                            <label for="message" data-i18n="cnt_lbl_msg">Messaggio / Dati da Inviare</label>
                             <textarea id="message" name="Dati_e_Note" class="form-control" rows="4" placeholder="Inserisci qui i dati, le coordinate o la descrizione..." required></textarea>
                         </div>
 
@@ -1680,7 +1745,7 @@
                             <ul id="file-list"></ul>
                         </div>
 
-                        <button type="submit" class="btn-submit">🚀 Invia al Centro Ricerche</button>
+                        <button type="submit" class="btn-submit" data-i18n="cnt_btn_submit">🚀 Invia al Centro Ricerche</button>
                     </form>
                 </div>
             </div>
@@ -1696,7 +1761,7 @@
 
     <footer>
         <div class="footer-symbols">🜁 🜂 🜃 🜄</div>
-        <p>&copy; 2026 TorusProject &bull; Studio e Divulgazione Scientifica Indipendente.</p>
+        <p data-i18n="footer_p">&copy; 2026 TorusProject &bull; Studio e Divulgazione Scientifica Indipendente.</p>
     </footer>
 
     <!-- Leaflet JS e plugin Leaflet-Omnivore -->
@@ -2218,79 +2283,3 @@
 
         /* LENTE DI INGRANDIMENTO */
         function initMagnifier(imgID, glassID, zoom) {
-            const img = document.getElementById(imgID);
-            const glass = document.getElementById(glassID);
-
-            if (!img || !glass) return;
-
-            glass.style.backgroundImage = "url('" + img.src + "')";
-            glass.style.backgroundRepeat = "no-repeat";
-
-            img.onmousemove = moveMagnifier;
-            glass.onmousemove = moveMagnifier;
-            
-            img.onmouseenter = () => {
-                glass.style.backgroundImage = "url('" + img.src + "')";
-                glass.style.backgroundSize = (img.width * zoom) + "px " + (img.height * zoom) + "px";
-                glass.style.display = "block";
-            };
-            img.onmouseleave = () => {
-                glass.style.display = "none";
-            };
-
-            function moveMagnifier(e) {
-                e.preventDefault();
-                const pos = getCursorPos(e);
-                let x = pos.x;
-                let y = pos.y;
-
-                if (x > img.width - (glass.offsetWidth / (zoom * 2))) {
-                    x = img.width - (glass.offsetWidth / (zoom * 2));
-                }
-                if (x < glass.offsetWidth / (zoom * 2)) {
-                    x = glass.offsetWidth / (zoom * 2);
-                }
-                if (y > img.height - (glass.offsetHeight / (zoom * 2))) {
-                    y = img.height - (glass.offsetHeight / (zoom * 2));
-                }
-                if (y < glass.offsetHeight / (zoom * 2)) {
-                    y = glass.offsetHeight / (zoom * 2);
-                }
-
-                glass.style.left = (x - (glass.offsetWidth / 2)) + "px";
-                glass.style.top = (y - (glass.offsetHeight / 2)) + "px";
-                glass.style.backgroundPosition = "-" + ((x * zoom) - (glass.offsetWidth / 2)) + "px -" + ((y * zoom) - (glass.offsetHeight / 2)) + "px";
-            }
-
-            function getCursorPos(e) {
-                e = e || window.event;
-                const a = img.getBoundingClientRect();
-                const x = e.clientX - a.left;
-                const y = e.clientY - a.top;
-                return { x: x, y: y };
-            }
-        }
-
-        /* MODALE SCHERMO INTERO */
-        function openModal(src) {
-            const modal = document.getElementById("imageModal");
-            const modalImg = document.getElementById("imgModalTarget");
-            modal.style.display = "flex";
-            modalImg.src = src;
-        }
-
-        function closeModal() {
-            const modal = document.getElementById("imageModal");
-            modal.style.display = "none";
-        }
-
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape') {
-                closeModal();
-                closeViewer();
-            }
-        });
-    </script>
-
-</body>
-</html>
