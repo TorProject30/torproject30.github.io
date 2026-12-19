@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TorusProject - Ricerca, Frequenze e Coscienza Oggettiva</title>
+    
+    <!-- Favicon con sfondo pieno coordinato al tema del sito -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='0 0 110 110' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='55' cy='55' r='53' fill='%23121824' stroke='%23223147' stroke-width='2' /%3E%3Ccircle cx='55' cy='55' r='47' fill='none' stroke='%2358a6ff' stroke-width='2.5' /%3E%3Cline x1='50' y1='28' x2='50' y2='82' stroke='%23223147' stroke-width='2' /%3E%3Cline x1='60' y1='28' x2='60' y2='82' stroke='%23223147' stroke-width='2' /%3E%3Cpath d='M 55,28 C 44,33 66,37 55,42 C 44,47 66,51 55,56 C 44,61 66,65 55,70 C 44,75 66,79 55,82' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' /%3E%3Ccircle cx='55' cy='23' r='5.5' fill='%23ffffff' /%3E%3Ccircle cx='55' cy='23' r='9' fill='none' stroke='%2358a6ff' stroke-width='1.2' stroke-dasharray='2,1.5' /%3E%3Ccircle cx='55' cy='87' r='5.5' fill='%23ffffff' /%3E%3Ccircle cx='55' cy='87' r='9' fill='none' stroke='%2358a6ff' stroke-width='1.2' stroke-dasharray='2,1.5' /%3E%3Ccircle cx='26' cy='46' r='4.5' fill='%23121824' stroke='%2358a6ff' stroke-width='1.8' /%3E%3Ccircle cx='26' cy='46' r='7.5' fill='none' stroke='%23ffffff' stroke-width='1' stroke-dasharray='1.5,1.5' /%3E%3Ccircle cx='84' cy='46' r='4.5' fill='%23121824' stroke='%2358a6ff' stroke-width='1.8' /%3E%3Ccircle cx='84' cy='46' r='7.5' fill='none' stroke='%23ffffff' stroke-width='1' stroke-dasharray='1.5,1.5' /%3E%3C/svg%3E">
+
+    <!-- Leaflet CSS per mappe interattive KML -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        :root {
+            --bg-color: #0b0f17;
+            --panel-color: #121824;
+            --border-color: #223147;
+            --accent-color: #58a6ff;
+            --accent-dim: #1f4275;
+            --text-main: #dbdec6;
+            --text-muted: #8b949e;
+            --success-color: #2ea043;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.7;
+        }
+
+        header {
+            background-color: var(--panel-color);
+            border-bottom: 2px solid var(--border-color);
+            padding: 25px 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .header-counter-position {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            right: 15px;
+            z-index: 100;
+            user-select: none;
+        }
+
+        .visite-totali-box {
+            background-color: var(--bg-color);
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            padding: 3px 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        .visite-totali-header {
+            font-weight: 700;
+            font-size: 9px;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .visite-totali-digits {
+            display: flex;
+            gap: 2px;
+        }
+
+        .visite-totali-digit {
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 12px;
+            color: var(--accent-color);
+            background-color: var(--panel-color);
+            border: 1px solid var(--border-color);
+            padding: 1px 3px;
+            border-radius: 3px;
+        }
+
+        @media (max-width: 768px) {
+            .header-counter-position {
+                position: relative;
+                top: 0;
+                transform: none;
+                right: 0;
+                margin-bottom: 12px;
+            }
+        }
+
+
+        /* Mappa scura ottenuta filtrando le tessere OpenStreetMap (nessuna API key necessaria) */
+        .tiles-dark {
+            filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.6);
+        }
+        .leaflet-container { background: #1a1d24; }
+
+
+        .map-msg {
+            position: absolute;
+            left: 50%;
+            top: 12px;
+            transform: translateX(-50%);
+            z-index: 1000;
+            max-width: 88%;
+            background: rgba(11, 15, 23, 0.94);
+            border: 1px solid var(--accent-color);
+            color: var(--text-main);
+            font-size: 13px;
+            line-height: 1.5;
+            padding: 8px 14px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .brand-header-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-logo-svg {
+            position: absolute;
+            right: 100%;
+            margin-right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 77px;
+            height: 77px;
+            display: block;
+            filter: drop-shadow(0 0 6px rgba(88, 166, 255, 0.35));
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: 4px;
+            color: #fff;
+            text-transform: uppercase;
+            margin: 0;
+            line-height: 1;
+            text-align: center;
+        }
+
+        .logo span {
+            color: var(--accent-color);
+        }
+
+        .symbol-separator {
+            color: var(--accent-color);
+            font-size: 13px;
+            letter-spacing: 8px;
+            margin: 11px 0 15px 0;
+            opacity: 0.7;
+            text-align: center;
+        }
+
+        nav {
+            margin-top: 5px;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            margin: 0 15px;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--accent-color);
+        }
+
+        .page-section {
+            display: none;
+            position: relative;
+        }
+
+        .page-section.active-section {
+            display: block;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 40px 0 50px 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        .hero h1 {
+            font-size: 36px;
+            color: #fff;
+            margin-bottom: 15px;
+            letter-spacing: -0.5px;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 19px;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .status-bar {
+            display: inline-flex;
+            align-items: center;
+            background: var(--accent-dim);
+            color: var(--accent-color);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 25px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            border: 1px solid var(--accent-color);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            margin-right: 8px;
+            box-shadow: 0 0 8px var(--accent-color);
+        }
+
+        .section-title {
+            font-size: 24px;
+            color: #fff;
+            margin-top: 50px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            letter-spacing: 1px;
+        }
+
+        .section-title::before {
+            content: "❖";
+            color: var(--accent-color);
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        .card {
+            background-color: var(--panel-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 30px;
+            position: relative;
+            transition: transform 0.2s, border-color 0.2s;
+            margin-bottom: 25px;
+        }
+
+        .card:hover {
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+        }
+
+        .card-meta {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-color);
+            margin-bottom: 10px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+
+        .card-meta span {
+            margin-right: 10px;
+            font-size: 14px;
+        }
+
+        .card h3 {
+            margin: 0 0 15px 0;
+            color: #fff;
+            font-size: 22px;
+        }
+
+        .card p {
+            margin: 0;
+            color: var(--text-main);
+            font-size: 15px;
+        }
+
+        .img-magnifier-container {
+            position: relative;
+            display: inline-block;
+            margin-top: 20px;
+            width: 100%;
+        }
+
+        .img-magnifier-glass {
+            position: absolute;
+            border: 3px solid var(--accent-color);
+            border-radius: 50%;
+            cursor: none;
+            width: 200px;
+            height: 200px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.7), inset 0 0 10px rgba(0, 0, 0, 0.5);
+            display: none;
+            pointer-events: none;
+            z-index: 99;
+        }
+
+        .card-image {
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            cursor: crosshair;
+            display: block;
+        }
+
+        .image-hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 12px;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(11, 15, 23, 0.95);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .modal-content {
+            max-width: 90%;
+            max-height: 85vh;
+            border: 2px solid var(--accent-color);
+            border-radius: 8px;
+            box-shadow: 0 0 30px rgba(88, 166, 255, 0.35);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 20px;
+            right: 35px;
+            color: #fff;
+            font-size: 35px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .modal-close:hover {
+            color: var(--accent-color);
+        }
+
+        .research-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--panel-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .research-table th, .research-table td {
+            padding: 14px 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .research-table th {
+            background-color: rgba(34, 49, 71, 0.4);
+            color: #fff;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 12px;
+        }
+
+        .research-table tr.clickable-row {
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .research-table tr.clickable-row:hover {
+            background-color: rgba(88, 166, 255, 0.12);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .badge.active {
+            background-color: rgba(46, 160, 67, 0.15);
+            color: var(--success-color);
+            border: 1px solid var(--success-color);
+        }
+
+        .badge.progressing {
+            background-color: rgba(88, 166, 255, 0.15);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+        }
+
+        .progress-bar-container {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            height: 6px;
+            width: 100px;
+            display: inline-block;
+            vertical-align: middle;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background-color: var(--accent-color);
+            border-radius: 10px;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            background-color: var(--accent-dim);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 10px 18px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 25px;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .btn-back:hover {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+        }
+
+        #map-view-container {
+            width: 100%;
+            height: 450px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            margin-top: 20px;
+            background-color: var(--bg-color);
+            z-index: 1;
+        }
+
+        .map-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-action {
+            background-color: var(--accent-dim);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 10px 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-action:hover {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+        }
+
+        .kml-info-card {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 25px;
+            width: 100%;
+            box-sizing: border-box;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+            margin: 30px 0 10px 0;
+            color: var(--text-main);
+        }
+
+        .kml-info-card h3 {
+            margin-top: 0;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+
+        .kml-intro {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            color: var(--text-main);
+        }
+
+        .kml-steps {
+            margin: 0 0 20px 0;
+            padding-left: 20px;
+            line-height: 1.8;
+            color: var(--text-main);
+        }
+
+        .kml-steps li {
+            margin-bottom: 6px;
+        }
+
+        .kml-steps a {
+            color: var(--accent-color);
+            text-decoration: underline;
+        }
+
+        .kml-divider {
+            border: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+            margin: 20px 0;
+        }
+
+        .kml-note {
+            font-style: italic;
+            color: var(--text-muted);
+            line-height: 1.6;
+            margin-bottom: 18px;
+            font-size: 0.95rem;
+        }
+
+        .contact-callout {
+            background-color: var(--accent-dim);
+            border-left: 4px solid var(--accent-color);
+            padding: 14px 18px;
+            border-radius: 6px;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .contact-callout a {
+            color: var(--accent-color);
+            font-weight: bold;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .synth-controls-global {
+            background-color: var(--bg-color);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .synth-control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .synth-control-group label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        .synth-control-group select, .synth-control-group input[type="range"] {
+            background: var(--panel-color);
+            border: 1px solid var(--border-color);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .btn-synth-play {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            padding: 12px 24px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-synth-play:hover {
+            opacity: 0.9;
+            box-shadow: 0 0 12px var(--accent-color);
+        }
+
+        .btn-synth-play.stop {
+            background-color: #ef4444;
+            color: #fff;
+        }
+
+        #visualizer {
+            width: 100%;
+            height: 120px;
+            background: #06090e;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+            box-sizing: border-box;
+        }
+
+        .planets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            width: 100%;
+        }
+
+        .planet-card {
+            background-color: var(--bg-color);
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--accent-color);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .planet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .planet-name {
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+
+        .planet-freq {
+            font-size: 0.85rem;
+            color: var(--accent-color);
+            font-family: monospace;
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .slider-container input[type="range"] {
+            flex-grow: 1;
+            accent-color: var(--accent-color);
+        }
+
+        .val-display {
+            width: 35px;
+            text-align: right;
+            font-size: 0.85rem;
+            font-family: monospace;
+            color: var(--text-muted);
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .contact-grid {
+                grid-template-columns: 1fr 1.3fr;
+            }
+        }
+
+        .info-panel, .contact-form {
+            background-color: var(--panel-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 25px;
+        }
+
+        .info-panel h3 {
+            color: #fff;
+            margin-top: 0;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-control {
+            width: 100%;
+            box-sizing: border-box;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 12px;
+            color: #fff;
+            font-family: inherit;
+        }
+
+        .file-drop-area {
+            border: 2px dashed var(--border-color);
+            background-color: var(--bg-color);
+            padding: 25px;
+            text-align: center;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .file-drop-area:hover, .file-drop-area.dragover {
+            border-color: var(--accent-color);
+            background-color: rgba(88, 166, 255, 0.08);
+        }
+
+        #file-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 10px;
+            margin-bottom: 0;
+        }
+
+        #file-list li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            margin-bottom: 6px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: var(--text-main);
+        }
+
+        #file-list li button {
+            background: #da3633;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            padding: 4px 10px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        #file-list li button:hover {
+            background: #f85149;
+        }
+
+        .btn-submit {
+            background-color: var(--accent-dim);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 12px 24px;
+            font-size: 13px;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn-submit:hover {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+        }
+
+        footer {
+            text-align: center;
+            padding: 50px 0;
+            color: var(--text-muted);
+            font-size: 14px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 80px;
+        }
+
+        /* STILI PER I CAPITOLI PIEGHEVOLI */
+        .chapter-toggle-btn {
+            width: 100%;
+            background-color: var(--accent-dim);
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+            padding: 12px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .chapter-toggle-btn:hover {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+        }
+
+        .chapter-content {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--border-color);
+        }
+
+        .chapter-content.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <!-- CONTATORE VISITE CLOUD CONDIVISO -->
+        <div class="header-counter-position">
+            <div class="visite-totali-box">
+                <div class="visite-totali-header">Visite:</div>
+                <div class="visite-totali-digits" id="counter-digits">
+                    <div class="visite-totali-digit">0</div>
+                    <div class="visite-totali-digit">0</div>
+                    <div class="visite-totali-digit">0</div>
+                    <div class="visite-totali-digit">0</div>
+                    <div class="visite-totali-digit">0</div>
+                    <div class="visite-totali-digit">3</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="brand-header-container">
+            <svg class="header-logo-svg" viewBox="0 0 110 110" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="55" cy="55" r="47" fill="none" stroke="#58a6ff" stroke-width="2.5" />
+                <line x1="50" y1="28" x2="50" y2="82" stroke="#223147" stroke-width="2" />
+                <line x1="60" y1="28" x2="60" y2="82" stroke="#223147" stroke-width="2" />
+                <path d="M 55,28 C 44,33 66,37 55,42 C 44,47 66,51 55,56 C 44,61 66,65 55,70 C 44,75 66,79 55,82" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" />
+                <circle cx="55" cy="23" r="5.5" fill="#ffffff" />
+                <circle cx="55" cy="23" r="9" fill="none" stroke="#58a6ff" stroke-width="1.2" stroke-dasharray="2,1.5" />
+                <circle cx="55" cy="87" r="5.5" fill="#ffffff" />
+                <circle cx="55" cy="87" r="9" fill="none" stroke="#58a6ff" stroke-width="1.2" stroke-dasharray="2,1.5" />
+                <circle cx="26" cy="46" r="4.5" fill="#121824" stroke="#58a6ff" stroke-width="1.8" />
+                <circle cx="26" cy="46" r="7.5" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="1.5,1.5" />
+                <circle cx="84" cy="46" r="4.5" fill="#121824" stroke="#58a6ff" stroke-width="1.8" />
+                <circle cx="84" cy="46" r="7.5" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="1.5,1.5" />
+            </svg>
+
+            <div class="logo">Torus<span>Project</span></div>
+            <div class="symbol-separator">━━━━ ❖ ━━━━</div>
+        </div>
+        
+        <nav>
+            <a id="nav-home" onclick="showSection('home')">❖ Home</a>
+            <a id="nav-ricerca" onclick="showSection('ricerca')">⚚ Linee di Ricerca</a>
+            <a id="nav-mappe" onclick="showSection('mappe')">🌐 Mappe Earth</a>
+            <a id="nav-contatti" onclick="showSection('contatti')">✉ Contatti</a>
+        </nav>
+    </header>
+
+    <div class="container">
+        
+        <!-- SEZIONE HOME -->
+        <div id="section-home" class="page-section active-section">
+            <div class="hero">
+                <h1>Studio della Dinamica e della Meccanica della Coscienza</h1>
+                <div class="symbol-separator">⊙ ─── ⊗ ─── ⊙</div>
+                <p>Un centro indipendente di indagine geometrico-frequenziale sul territorio, dedicato all'analisi dei sistemi oscillatori armonici e allo sviluppo della consapevolezza oggettiva.</p>
+                <div class="status-bar"><div class="status-dot"></div>Laboratorio Attivo &bull; Acquisizione Dati</div>
+            </div>
+
+            <h2 class="section-title">Assi Principali di Indagine</h2>
+            <div class="grid">
+                <div class="card" onclick="showSection('bentov-detail')" style="cursor: pointer;">
+                    <div class="card-meta"><span>🌀</span> Asse Frequenziale / Modello Toro</div>
+                    <h3>Dinamiche di Risonanza e Campi Orgonici</h3>
+                    <p>Studio dei vettori energetici e dei flussi d'onda che governano l'interazione tra spazio geografico e biologia. Integrazione applicata delle intuizioni meccaniche di Wilhelm Reich ed Itzhak Bentov sull'universo vibratorio autosostenuto.</p>
+                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;">➔ Clicca per aprire la Mappatura Onde Bentov</p>
+                </div>
+                <div class="card" onclick="showSection('precessionale-detail')" style="cursor: pointer;">
+                    <div class="card-meta"><span>🪐</span> Asse Astrofisico / Frequenze Planetarie</div>
+                    <h3>Trattato Armonia Precessionale del Sistema Solare</h3>
+                    <p>Studio acustico-matematico sulle risonanze orbitali scalate in frequenze udibili. Indagine sull'influenza del Grande Anno Platonico (25.920 anni) e del respiro magnetico solare (ciclo undecennale) applicati come modello di armonizzazione per la macchina biologica.</p>
+                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;">➔ Clicca per aprire il Trattato e il Sintetizzatore Armonico</p>
+                </div>
+                <div class="card" onclick="openAnomaliesMap()" style="cursor: pointer;">
+                    <div class="card-meta"><span>📐</span> Asse Matrice / Geometria Territoriale</div>
+                    <h3>Sistemi di Coordinate e Punti di Interesse</h3>
+                    <p>Mappatura matematica e tracciamento geometrico delle anomalie del terreno. Strutturazione di un database cartografico centralizzato per l'osservazione tridimensionale e la triangolazione dei nodi di flusso planetari.</p>
+                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;">➔ Clicca per aprire Anomalie e Nodi Energetici</p>
+                </div>
+                <div class="card" onclick="showSection('gur-detail')" style="cursor: pointer;">
+                    <div class="card-meta"><span>⚙️</span> Asse Meccanico / Ottava Universale</div>
+                    <h3>Leggi del Risveglio e Osservazione Oggettiva</h3>
+                    <p>Studio rigoroso della macchina humana e delle leggi cosmiche (Legge del Tre e del Sette) basato sull'approccio del "Lavoro". Analisi dei processi di transizione energetica e della meccanica delle ottave.</p>
+                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;">➔ Clicca per aprire la scheda GUR-07M</p>
+                </div>
+                <div class="card" onclick="showSection('belzebu-detail')" style="cursor: pointer;">
+                    <div class="card-meta"><span>📖</span> Asse Cosmologico / Mitopoiesi Scientificamente Orientata</div>
+                    <h3>Saggio Integrato: La Scienza nei Racconti di Belzebù</h3>
+                    <p>Ricerca testuale e correlazione sistematica tra il lessico di Gurdjieff e le scoperte dell'astrofisica, geologia planetaria e biologia evolutiva contemporanea.</p>
+                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;">➔ Clicca per aprire il Saggio e il Motore di Ricerca</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEZIONE LINEE DI RICERCA -->
+        <div id="section-ricerca" class="page-section">
+            <div class="hero">
+                <h1>Programmi di Sviluppo e Protocolli Tecnici</h1>
+                <div class="symbol-separator">⊙ ─── ⊗ ─── ⊙</div>
+                <p>Monitoraggio permanente dei vettori di studio teorico-sperimentali attivi presso il centro.</p>
+            </div>
+
+            <h2 class="section-title">Matrice dello Stato Ricerche</h2>
+            <table class="research-table">
+                <thead>
+                    <tr>
+                        <th>Codice Sigla</th>
+                        <th>Programma Specifico</th>
+                        <th>Ambito Operativo</th>
+                        <th>Progresso</th>
+                        <th>Stato</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="clickable-row" onclick="showSection('bentov-detail')">
+                        <td style="font-family: monospace; font-weight: bold; color: var(--accent-color);">TOR-01A 🔗</td>
+                        <td style="color: var(--accent-color); font-weight: bold;">Mappatura Onde Bentov ➔</td>
+                        <td>Asse Frequenziale</td>
+                        <td>
+                            <div class="progress-bar-container"><div class="progress-bar-fill" style="width: 75%;"></div></div> 75%
+                        </td>
+                        <td><span class="badge progressing">In Rilievo</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="showSection('precessionale-detail')">
+                        <td style="font-family: monospace; font-weight: bold; color: var(--accent-color);">PRC-25K 🔗</td>
+                        <td style="color: var(--accent-color); font-weight: bold;">Trattato Armonia Precessionale ➔</td>
+                        <td>Asse Astrofisico</td>
+                        <td>
+                            <div class="progress-bar-container"><div class="progress-bar-fill" style="width: 100%;"></div></div> 100%
+                        </td>
+                        <td><span class="badge active">Sintetizzatore Attivo</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="showSection('mappe')">
+                        <td style="font-family: monospace; font-weight: bold; color: var(--accent-color);">MAT-03B 🔗</td>
+                        <td style="color: var(--accent-color); font-weight: bold;">Triangolazione Nodi Terreno ➔</td>
+                        <td>Asse Matrice</td>
+                        <td>
+                            <div class="progress-bar-container"><div class="progress-bar-fill" style="width: 40%;"></div></div> 40%
+                        </td>
+                        <td><span class="badge progressing">Seleziona Mappa</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="showSection('gur-detail')">
+                        <td style="font-family: monospace; font-weight: bold; color: var(--accent-color);">GUR-07M 🔗</td>
+                        <td style="color: var(--accent-color); font-weight: bold;">Meccanica delle Ottave ➔</td>
+                        <td>Asse Meccanico</td>
+                        <td>
+                            <div class="progress-bar-container"><div class="progress-bar-fill" style="width: 90%;"></div></div> 90%
+                        </td>
+                        <td><span class="badge active">Schede & PDF</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="showSection('belzebu-detail')">
+                        <td style="font-family: monospace; font-weight: bold; color: var(--accent-color);">BEL-02S 🔗</td>
+                        <td style="color: var(--accent-color); font-weight: bold;">Saggio Integrato: Scienza e Belzebù ➔</td>
+                        <td>Asse Cosmologico</td>
+                        <td>
+                            <div class="progress-bar-container"><div class="progress-bar-fill" style="width: 25%;"></div></div> 25%
+                        </td>
+                        <td><span class="badge progressing">Struttura Pronta</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2 class="section-title">Approfondimento dei Protocolli</h2>
+            <div class="grid">
+                <div class="card" onclick="showSection('bentov-detail')" style="cursor: pointer;">
+                    <div class="card-meta"><span>🌀</span> Protocollo Strumentale TOR-01A</div>
+                    <h3>Mappatura Onde Bentov</h3>
+                    <p>Verifica empirica dell'ipotesi del micro-moto cardiaco come sincronizzatore dei ritmi cerebrali ed ecologici.</p>
+                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;">➔ Clicca per aprire la scheda dedicata</p>
+                </div>
+                <div class="card" onclick="showSection('precessionale-detail')" style="cursor: pointer;">
+                    <div class="card-meta"><span>🪐</span> Protocollo Operativo PRC-25K</div>
+                    <h3>Armonia Precessionale del Sistema Solare</h3>
+                    <p>Elaborazione teorica e modulazione in tempo reale delle frequenze orbitali del sistema solare.</p>
+                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;">➔ Clicca per aprire il Trattato e il Sintetizzatore</p>
+                </div>
+                <div class="card" onclick="showSection('mappe')" style="cursor: pointer;">
+                    <div class="card-meta"><span>📐</span> Protocollo Operativo MAT-03B</div>
+                    <h3>Triangolazione Nodi Terreno</h3>
+                    <p>Mappatura e analisi geometrica delle anomalie energetiche rilevate sul campo.</p>
+                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;">➔ Clicca per aprire l'archivio Mappe Earth</p>
+                </div>
+                <div class="card" onclick="showSection('gur-detail')" style="cursor: pointer;">
+                    <div class="card-meta"><span>⚙️</span> Protocollo Operativo GUR-07M</div>
+                    <h3>Meccanica delle Ottave e Isolamento Biologico</h3>
+                    <p>Sviluppo di processi analitici sulle ottave cosmiche, idrogeni e nutrizione della macchina biologica.</p>
+                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;">➔ Clicca per aprire le tavole e scaricare i PDF</p>
+                </div>
+                <div class="card" onclick="showSection('belzebu-detail')" style="cursor: pointer;">
+                    <div class="card-meta"><span>📖</span> Protocollo Operativo BEL-02S</div>
+                    <h3>Saggio Integrato: La Scienza nei Racconti di Belzebù</h3>
+                    <p>Piattaforma di analisi, ricerca per parole chiave e parallelismi tra la cosmologia gurdjieffiana e la scienza moderna.</p>
+                    <p style="margin-top: 15px; color: var(--accent-color); font-weight: bold; font-size: 13px;">➔ Clicca per aprire il Saggio e il Motore di Ricerca</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCHEDA DI APPROFONDIMENTO PRC-25K -->
+        <div id="section-precessionale-detail" class="page-section">
+            <button class="btn-back" onclick="showSection('ricerca')">⬅ Torna alle Linee di Ricerca</button>
+            
+            <div class="hero">
+                <h1>Armonia Precessionale Cosmica</h1>
+                <div class="symbol-separator">⊙ ─── ⊗ ─── ⊙</div>
+                <p>Protocollo Operativo PRC-25K &bull; Trattato Scientifico, Sintetizzatore Planetario e Generatore di Risonanze</p>
+            </div>
+
+            <div class="card" style="margin-top: 30px; border-color: var(--accent-color);">
+                <div class="card-meta"><span>📄</span> Documento Ufficiale - PRC-25K</div>
+                <h3>Trattato Armonia Precessionale del Sistema Solare (PDF)</h3>
+                <p style="margin-bottom: 20px;">Consulta o scarica il trattato teorico completo sull'armonia delle orbite, il Grande Anno Platonico ed i cicli di risonanza cosmica.</p>
+                
+                <div style="display: flex; flex-direction: row; gap: 15px; flex-wrap: wrap;">
+                    <a href="documenti/TRATTATO%20ARMONIA%20PRECEZIONALE%20DEL%20SISTEMA%20SOLARE.pdf" target="_blank" class="btn-action">
+                        📖 Apri PDF in una Nuova Scheda
+                    </a>
+                    <a href="documenti/TRATTATO%20ARMONIA%20PRECEZIONALE%20DEL%20SISTEMA%20SOLARE.pdf" download class="btn-action" style="background-color: var(--border-color); color: #fff;">
+                        📥 Scarica Documento PDF
+                    </a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-meta"><span>🎛️</span> Generatore Frequenziale Interattivo</div>
+                <h3>Sintetizzatore Armonico del Sistema Solare</h3>
+                <p style="margin-bottom: 20px;">Sperimenta direttamente le risonanze planetarie scalate in frequenza audio. Seleziona il sistema di intonazione desiderato e miscela le frequenze dei singoli corpi celesti.</p>
+
+                <div class="synth-controls-global">
+                    <button id="btn-play" class="btn-synth-play">AVVIA AUDIO</button>
+
+                    <div class="synth-control-group">
+                        <label for="scale-select">Sistema di Intonazione / Scala</label>
+                        <select id="scale-select">
+                            <option value="cousto">Ottava Cosmica di Cousto (Frequenze Reali)</option>
+                            <option value="432hz">Scala Aurea Pitagorica (A4 = 432 Hz)</option>
+                            <option value="solfeggio">Frequenze Solfeggio Sacro</option>
+                            <option value="equal">Temperamento Equabile (A4 = 440 Hz)</option>
+                        </select>
+                    </div>
+
+                    <div class="synth-control-group">
+                        <label for="master-volume">Volume Generale</label>
+                        <input type="range" id="master-volume" min="0" max="1" step="0.01" value="0.5">
+                    </div>
+
+                    <div class="synth-control-group">
+                        <label for="orbit-mod">Modulazione Orbitale (Respiro AM)</label>
+                        <select id="orbit-mod">
+                            <option value="on">Attiva</option>
+                            <option value="off">Disattiva</option>
+                        </select>
+                    </div>
+                </div>
+
+                <canvas id="visualizer"></canvas>
+
+                <div class="planets-grid" id="planets-container"></div>
+            </div>
+
+            <div class="contact-callout" style="margin-top: 30px;">
+                💡 <strong>Vuoi approfondire o contribuire?</strong> Richiedi il PDF completo della ricerca tramite i <a onclick="showSection('contatti')">contatti</a> per studiare i dati, aggiungere il tuo contributo o proporre nuove analisi del progetto.
+            </div>
+
+        </div>
+
+        <!-- SCHEDA DI APPROFONDIMENTO BENTOV -->
+        <div id="section-bentov-detail" class="page-section">
+            <button class="btn-back" onclick="showSection('ricerca')">⬅ Torna alle Linee di Ricerca</button>
+            
+            <div class="hero">
+                <h1>Mappatura Onde Bentov</h1>
+                <div class="symbol-separator">⊙ ─── ⊗ ─── ⊙</div>
+                <p>Protocollo Strumentale TOR-01A &bull; Analisi dei Ritmi di Risonanza Fisiologica e Universo Toroidale</p>
+            </div>
+
+            <div class="card" style="margin-top: 30px;">
+                <div class="card-meta"><span>🌀</span> Schema 1 - Oscillazioni Biologiche</div>
+                <h3>Diagramma delle Oscillazioni e Micro-Moto Cardiaco</h3>
+                <p>Passa il mouse per ingrandire con la lente, oppure clicca per aprire a schermo intero.</p>
+
+                <div class="img-magnifier-container">
+                    <div id="magnifier-glass-1" class="img-magnifier-glass"></div>
+                    <img id="bentov-img-1" src="immagini/onde%20Bentov.jpg" alt="Mappatura Onde Bentov" class="card-image" onclick="openModal(this.src)">
+                </div>
+                <div class="image-hint">🔍 Muovi il cursore per esplorare i dettagli &bull; Clicca per Fullscreen</div>
+            </div>
+
+            <div class="card">
+                <div class="card-meta"><span>🌐</span> Schema 2 - Modello Cosmologico</div>
+                <h3>Universo Toroidale Bentov</h3>
+                <p>Passa il mouse per ingrandire con la lente, oppure clicca per aprire a schermo intero.</p>
+
+                <div class="img-magnifier-container">
+                    <div id="magnifier-glass-2" class="img-magnifier-glass"></div>
+                    <img id="bentov-img-2" src="immagini/universo%20toroidale%20Bentov.png" alt="Universo Toroidale Bentov" class="card-image" onclick="openModal(this.src)">
+                </div>
+                <div class="image-hint">🔍 Muovi il cursore per esplorare i dettagli &bull; Clicca per Fullscreen</div>
+            </div>
+
+            <div class="card">
+                <div class="card-meta"><span>📐</span> Schema 3 - Modello Vibrazionale</div>
+                <h3>Schema Coscienza Assoluto</h3>
+                <p>Passa il mouse per ingrandire con la lente, oppure clicca per aprire a schermo intero.</p>
+
+                <div class="img-magnifier-container">
+                    <div id="magnifier-glass-3" class="img-magnifier-glass"></div>
+                    <img id="bentov-img-3" src="immagini/Schema%20Coscienza%20Assoluto.png" alt="Schema Coscienza Assoluto" class="card-image" onclick="openModal(this.src)">
+                </div>
+                <div class="image-hint">🔍 Muovi il cursore per esplorare i dettagli &bull; Clicca per Fullscreen</div>
+            </div>
+
+            <div class="card">
+                <div class="card-meta"><span>📊</span> Schema 4 - Analisi Parametrica</div>
+                <h3>Poster Quantità e Qualità di Coscienza</h3>
+                <p>Passa il mouse per ingrandire con la lente, oppure clicca per aprire a schermo intero.</p>
+
+                <div class="img-magnifier-container">
+                    <div id="magnifier-glass-4" class="img-magnifier-glass"></div>
+                    <img id="bentov-img-4" src="immagini/Poster%20Quantita%20e%20Qualita%20di%20Coscienza.png" alt="Poster Quantità e Qualità di Coscienza" class="card-image" onclick="openModal(this.src)">
+                </div>
+                <div class="image-hint">🔍 Muovi il cursore per esplorare i dettagli &bull; Clicca per Fullscreen</div>
+            </div>
+
+            <div class="contact-callout" style="margin-top: 30px;">
+                💡 <strong>Vuoi approfondire o contribuire?</strong> Richiedi il PDF completo della ricerca tramite i <a onclick="showSection('contatti')">contatti</a> per studiare i dati, aggiungere il tuo contributo o proporre nuove analisi del progetto.
+            </div>
+
+        </div>
+
+        <!-- SCHEDA DI APPROFONDIMENTO GUR-07M -->
+        <div id="section-gur-detail" class="page-section">
+            <button class="btn-back" onclick="showSection('ricerca')">⬅ Torna alle Linee di Ricerca</button>
+            
+            <div class="hero">
+                <h1>Meccanica delle Ottave e Leggi Cosmiche</h1>
+                <div class="symbol-separator">⊙ ─── ⊗ ─── ⊙</div>
+                <p>Protocollo Operativo GUR-07M &bull; Tavole Analitiche, Scala degli Idrogeni e Raggio di Creazione</p>
+            </div>
+
+            <div class="card" style="margin-top: 30px;">
+                <div class="card-meta"><span>⚙️</span> Tavola 01</div>
+                <h3>Legge dell'Ottava</h3>
+                <p>Passa il mouse per ingrandire con la lente, oppure clicca per aprire a schermo intero.</p>
+                <div class="img-magnifier-container">
+                    <div id="magnifier-glass-gur-1" class="img-magnifier-glass"></div>
+                    <img id="gur-img-1" src="immagini/legge%20dell'ottava.jpg" alt="legge dell'ottava" class="card-image" onclick="openModal(this.src)">
+                </div>
+                <div class="image-hint">🔍 Muovi il cursore per esplorare i dettagli &bull; Clicca per Fullscreen</div>
+            </div>
+
+            <div class="card">
+                <div class="card-meta"><span>⚙️</span> Tavola 02</div>
+                <h3>Ottava come Alimento</h3>
+                <p>Passa il mouse per ingrandire con la lente, oppure clicca per aprire a schermo intero.</p>
+                <div class="img-magnifier-container">
+                    <div id="magnifier-glass-gur-2" class="img-magnifier-glass"></div>
+                    <img id="gur-img-2" src="immagini/Ottava come alimento.png" alt="Ottava come alimento" class="card-image" onclick="openModal(this.src)">
+                </div>
+                <div class="image-hint">🔍 Muovi il cursore per esplorare i dettagli &bull; Clicca per Fullscreen</div>
+            </div>
+
+            <div class="card">
+                <div class="card-meta"><span>⚙️</span> Tavola 03</div>
+                <h3>Scala Evoluzione Idrogeni</h3>
+                <p>Passa il mouse per ingrandire con la lente, oppure clicca per aprire a schermo intero.</p>
+                <div class="img-magnifier-container">
+                    <div id="magnifier-glass-gur-3" class="img-magnifier-glass"></div>
+                    <img id="gur-img-3" src="immagini/Scala%20evoluzione%20Hidrogeni.jpg" alt="Scala evoluzione Hidrogeni" class="card-image" onclick="openModal(this.src)">
+                </div>
+                <div class="image-hint">🔍 Muovi il cursore per esplorare i dettagli &bull; Clicca per Fullscreen</div>
+            </div>
+
+            <div class="card">
+                <div class="card-meta"><span>⚙️</span> Tavola 04</div>
+                <h3>Scala degli Idrogeni</h3>
+                <p>Passa il mouse per ingrandire con la lente, oppure clicca per aprire a schermo intero.</p>
+                <div class="img-magnifier-container">
+                    <div id="magnifier-glass-gur-4" class="img-magnifier-glass"></div>
+                    <img id="gur-img-4" src="immagini/Scala%20degli%20hidrogeni.jpg" alt="Scala degli hidrogeni" class="card-image" onclick="openModal(this.src)">
+                </div>
+                <div class="image-hint">🔍 Muovi il cursore per esplorare i dettagli &bull; Clicca per Fullscreen</div>
+            </div>
+
+            <div class="card">
+                <div class="card-meta"><span>⚙️</span> Tavola 05</div>
+                <h3>Nutrimento Ottava</h3>
+                <p>Passa il mouse per ingrandire con la lente, oppure clicca per aprire a schermo intero.</p>
+                <div class="img-magnifier-container">
+                    <div id="magnifier-glass-gur-5" class="img-magnifier-glass"></div>
+                    <img id="gur-img-5" src="immagini/Nutrimento%20Ottava.jpg" alt="Nutrimento Ottava" class="card-image" onclick="openModal(this.src)">
+                </div>
+                <div class="image-hint">🔍 Muovi il cursore per esplorare i dettagli &bull; Clicca per Fullscreen</div>
+            </div>
+
+            <div class="card">
+                <div class="card-meta"><span>⚙️</span> Tavola 06</div>
+                <h3>Poster Tabella degli Idrogeni</h3>
+                <p>Passa il mouse per ingrandire con la lente, oppure clicca per aprire a schermo intero.</p>
+                <div class="img-magnifier-container">
+                    <div id="magnifier-glass-gur-6" class="img-magnifier-glass"></div>
+                    <img id="gur-img-6" src="immagini/Poster%20Tavola%20Idrogeni.png" alt="Poster Tavola Idrogeni" class="card-image" onclick="openModal(this.src)">
+                </div>
+                <div class="image-hint">🔍 Muovi il cursore per esplorare i dettagli &bull; Clicca per Fullscreen</div>
+            </div>
+
+            <div class="card">
+                <div class="card-meta"><span>⚙️</span> Tavola 07</div>
+                <h3>Raggio di Creazione</h3>
+                <p>Passa il mouse per ingrandire con la lente, oppure clicca per aprire a schermo intero.</p>
+                <div class="img-magnifier-container">
+                    <div id="magnifier-glass-gur-7" class="img-magnifier-glass"></div>
+                    <img id="gur-img-7" src="immagini/Raggio%20di%20Creazione.png" alt="Raggio di Creazione" class="card-image" onclick="openModal(this.src)">
+                </div>
+                <div class="image-hint">🔍 Muovi il cursore per esplorare i dettagli &bull; Clicca per Fullscreen</div>
+            </div>
+
+            <div class="card">
+                <div class="card-meta"><span>⚙️</span> Tavola 08</div>
+                <h3>Atomo Linea Evoluzione</h3>
+                <p>Passa il mouse per ingrandire con la lente, oppure clicca per aprire a schermo intero.</p>
+                <div class="img-magnifier-container">
+                    <div id="magnifier-glass-gur-8" class="img-magnifier-glass"></div>
+                    <img id="gur-img-8" src="immagini/Atomo%20linea%20Evoluzione.jpeg" alt="Atomo linea Evoluzione" class="card-image" onclick="openModal(this.src)">
+                </div>
+                <div class="image-hint">🔍 Muovi il cursore per esplorare i dettagli &bull; Clicca per Fullscreen</div>
+            </div>
+
+            <div class="card">
+                <div class="card-meta"><span>⚙️</span> Tavola 09</div>
+                <h3>Poster Raggio di Creazione</h3>
+                <p>Passa il mouse per ingrandire con la lente, oppure clicca per aprire a schermo intero.</p>
+                <div class="img-magnifier-container">
+                    <div id="magnifier-glass-gur-9" class="img-magnifier-glass"></div>
+                    <img id="gur-img-9" src="immagini/Poster%20Raggio%20di%20Creazione.png" alt="Poster Raggio di Creazione" class="card-image" onclick="openModal(this.src)">
+                </div>
+                <div class="image-hint">🔍 Muovi il cursore per esplorare i dettagli &bull; Clicca per Fullscreen</div>
+            </div>
+
+            <div class="card" style="border-color: var(--accent-color); margin-top: 50px;">
+                <div class="card-meta"><span>📥</span> Archivio Documentazione</div>
+                <h3>Download Documenti PDF - GUR-07M</h3>
+                <p style="margin-bottom: 20px;">Scarica il documento di approfondimento in formato PDF direttamente sul tuo dispositivo.</p>
+                
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <a href="documenti/riassuntowalker.pdf" class="btn-action" download style="justify-content: center;">
+                        📥 Scarica Riassunto della Meccanica delle Ottave (PDF)
+                    </a>
+                </div>
+            </div>
+
+            <div class="contact-callout" style="margin-top: 30px;">
+                💡 <strong>Vuoi approfondire o contribuire?</strong> Richiedi il PDF completo della ricerca tramite i <a onclick="showSection('contatti')">contatti</a> per studiare i dati, aggiungere il tuo contributo o proporre nuove analisi del progetto.
+            </div>
+
+        </div>
+
+        <!-- SCHEDA DI APPROFONDIMENTO BEL-02S -->
+        <div id="section-belzebu-detail" class="page-section">
+            <button class="btn-back" onclick="showSection('ricerca')">⬅ Torna alle Linee di Ricerca</button>
+            
+            <div class="hero">
+                <h1>Saggio Integrato: La Scienza nei Racconti di Belzebù</h1>
+                <div class="symbol-separator">⊙ ─── ⊗ ─── ⊙</div>
+                <p>Protocollo Operativo BEL-02S &bull; Struttura di Ricerca Testuale, Mappatura Concettuale e Correlazione Scientifico-Mitologica</p>
+            </div>
+
+            <div class="card" style="margin-top: 30px;">
+                <div class="card-meta"><span>🔍</span> Struttura di Ricerca e Consultazione Testuale</div>
+                <h3>Modulo di Ricerca nel Libro</h3>
+                <p style="margin-bottom: 20px;">Inserisci un termine o concetto gurdjieffiano (es. <em>Kondur</em>, <em>Luna</em>, <em>Kundabuffer</em>) per estrarre il contesto testuale e le correlazioni con la scienza contemporanea.</p>
+
+                <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
+                    <input type="text" id="belzebu-search-input" class="form-control" style="flex: 1; min-width: 200px;" placeholder="Cerca nel testo (es. Kondur, Luna, Kundabuffer)...">
+                    <button class="btn-action" onclick="runBelzebuSearch()">🔍 Cerca Concetto</button>
+                </div>
+
+                <div id="belzebu-search-results" style="background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 6px; padding: 15px; min-height: 80px;">
+                    <p style="color: var(--text-muted); font-style: italic; margin: 0;">Inizia la ricerca digitando una parola chiave o seleziona uno dei termini mappati sotto.</p>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-meta"><span>🧬</span> Mappatura Concettuale Integrata</div>
+                <h3>Matrice di Correlazione Tradizione / Scienza</h3>
+                <p style="margin-bottom: 20px;">Prospetto sistematico dei termini gurdjieffiani e delle corrispettive teorie dell'astrofisica, della geologia e della biologia moderna.</p>
+
+                <table class="research-table">
+                    <thead>
+                        <tr>
+                            <th>Concetto Gurdjieffiano</th>
+                            <th>Corrispettivo Scientifico Moderno</th>
+                            <th>Ambito di Studio</th>
+                            <th>Note di Sintesi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="clickable-row" onclick="quickBelzebuSearch('Kondur')">
+                            <td style="font-weight: bold; color: var(--accent-color);">Cometa Kondur</td>
+                            <td>Protopianeta Theia / Impatto Gigante</td>
+                            <td>Astrofisica / Geologia</td>
+                            <td>Collisione proto-terrestre Adeana che ha dato origine all'anello di accrezione della Luna.</td>
+                        </tr>
+                        <tr class="clickable-row" onclick="quickBelzebuSearch('Luna')">
+                            <td style="font-weight: bold; color: var(--accent-color);">Formazione della Luna</td>
+                            <td>Accrezione e Limite di Roche</td>
+                            <td>Meccanica Celeste</td>
+                            <td>Aggregazione dei detriti nell'orbita geocentrica e stabilizzazione dell'asse terrestre.</td>
+                        </tr>
+                        <tr class="clickable-row" onclick="quickBelzebuSearch('Kundabuffer')">
+                            <td style="font-weight: bold; color: var(--accent-color);">Organo Kundabuffer</td>
+                            <td>Bias Cognitivi / Circuito Dopaminergico</td>
+                            <td>Biologia Evolutiva / Neuroscienze</td>
+                            <td>Filtro percettivo, ricerca di gratificazione immediata e cristallizzazione ereditaria degli automatismi.</td>
+                        </tr>
+                        <tr class="clickable-row" onclick="quickBelzebuSearch('Tricerebrale')">
+                            <td style="font-weight: bold; color: var(--accent-color);">Esseri Tricerebrali</td>
+                            <td>Sistemi Istintivo, Limbico e Neocorticale</td>
+                            <td>Neurobiologia / Sistemica</td>
+                            <td>Architettura a tre centri di elaborazione chiamata a funzionare in coerenza armonica.</td>
+                        </tr>
+                        <tr class="clickable-row" onclick="quickBelzebuSearch('Ilnosoparno')">
+                            <td style="font-weight: bold; color: var(--accent-color);">Processo Ilnosoparno</td>
+                            <td>Equilibrio Dinamico e Autopoiesi Biosferica</td>
+                            <td>Biologia dei Sistemi</td>
+                            <td>Condizione di stabilità energetica che favorisce lo sviluppo delle forme viventi complesse.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="card">
+                <div class="card-meta"><span>📚</span> Indice dei Capitoli del Saggio</div>
+                <h3>Piano dell'Opera e Testo Integrato</h3>
+                
+                <div style="display: flex; flex-direction: column; gap: 20px; margin-top: 15px;">
+                    
+                    <!-- CAPITOLO 1 CON FUNZIONE MOSTRA/NASCONDI -->
+                    <div style="padding: 20px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 6px;">
+                        <button class="chapter-toggle-btn" onclick="toggleChapter('chap1-content', this)">
+                            <span>Capitolo 1: La Genesi Ignea e la Danza dei Frammenti</span>
+                            <span id="chap1-arrow">▼ Mostra Contenuto</span>
+                        </button>
+                        
+                        <div id="chap1-content" class="chapter-content">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                                <strong style="color: #fff; font-size: 18px;">Bozza Completa Capitolo 1</strong>
+                                <span class="badge active">Bozza Completa</span>
+                            </div>
+
+                            <div style="font-size: 14px; line-height: 1.7; color: var(--text-main);">
+                                
+                                <h4 style="color: var(--accent-color); margin-top: 15px; margin-bottom: 10px; font-size: 16px;">1. La Terra Primordiale: Il Pianeta di Fuoco (Adeano / Fase Magmatica)</h4>
+                                <p style="margin-bottom: 12px;">
+                                    Nei registri della cosmologia di Belzebù, il pianeta Terra viene descritto all'alba della sua esistenza come un corpo celeste ancora privo di una crosta solida e stabilizzata, immerso in una fase caotica e rovente in cui le condizioni ambientali non erano ancora adatte alla quiete organica.
+                                </p>
+                                <p style="margin-bottom: 12px;">
+                                    Dal punto di vista della geologia planetaria moderna, questa intuizione trova una sponda perfetta nella sub-era dell'Adeano (da 4,6 a 4 miliardi di anni fa). Durante questa finestra temporale, il giovane pianeta era un vero e proprio oceano di magma globale (<em>magma ocean</em>), alimentato dal calore residuo dell'acrezione planetaria, dal decadimento degli isotopi radioattivi a breve emivita e dal costante bombardamento meteoritico (<em>Late Heavy Bombardment</em> o fasi precedenti di accrezione). L'atmosfera primordiale era una coltre densa e asfissiante di vapor d'acqua, diossido di carbonio, azoto e idrogeno vulcanico.
+                                </p>
+                                
+                                <div style="background: rgba(88, 166, 255, 0.05); border-left: 3px solid var(--accent-color); padding: 12px 16px; margin: 15px 0; border-radius: 0 4px 4px 0;">
+                                    <strong style="color: #fff;">La Sintesi:</strong> Se Gurdjieff descrive la Terra come non ancora "raffreddata" all'arrivo dei primi cicli biologici, la scienza odierna conferma che la crosta terrestre primordiale era estremamente instabile, soggetta a continue fusioni e tettoniche gravitative caotiche. La "temperatura interiore" e superficiale del pianeta corrispondeva a un calderone chimico in perenne evoluzione.
+                                </div>
+
+                                <h4 style="color: var(--accent-color); margin-top: 25px; margin-bottom: 10px; font-size: 16px;">2. L'Impatto Catastrofico: Tra la "Cometa Kondur" e l'Ipotesi dell'Impatto Gigante (Theia)</h4>
+                                <p style="margin-bottom: 12px;">
+                                    Il punto più dirompente della narrazione gurdjieffiana risiede nell'evento che altera per sempre il destino geologico della Terra: l'incontro-scontro con un corpo estraneo battezzato nei testi con il nome di "Kondur", descritto come una cometa che, deviata dalla sua traiettoria originaria, impatta violentemente contro il pianeta primordiale, strappandone via una porzione destinata a diventare la Luna.
+                                </p>
+                                <p style="margin-bottom: 12px;">
+                                    La scienza contemporanea non parla di una cometa (poiché i corpi ghiacciati non avrebbero la massa rocciosa necessaria a bilanciare il momento angolare del sistema Terra-Luna), ma ha formulato negli anni '70 e perfezionato con i moderni supercomputer la <em>Giant Impact Hypothesis</em> (Ipotesi dell'Impatto Gigante). Secondo questo modello, circa 4,51 miliardi di anni fa, un protopianeta delle dimensioni di Marte — battezzato dagli astronomi moderni Theia (in onore della titanessa madre di Selene nella mitologia greca) — entrò in collisione obliqua con la proto-Terra.
+                                </p>
+
+                                <div style="background: rgba(88, 166, 255, 0.05); border-left: 3px solid var(--accent-color); padding: 12px 16px; margin: 15px 0; border-radius: 0 4px 4px 0;">
+                                    <strong style="color: #fff;">La fusione terminologica (La "Cometa-Protopianeta"):</strong> Se guardiamo alla narrazione di Gurdjieff attraverso la lente della fisica moderna, possiamo ridefinire la "Cometa Kondur" non come un corpo di ghiaccio e polveri periferiche, bensì come un planetesimo anomalo o un protopianeta eccentrico proveniente dalle zone interne o esterne del disco protoplanetario, la cui dinamica caotica (simile a quella di una cometa per eccentricità orbitale) lo ha spinto a intersecare l'orbita terrestre. L'energia sprigionata dall'impatto fu pari a 10<sup>30</sup> joule: abbastanza da fondere interamente il mantello terrestre e vaporizzare una parte dei materiali rocciosi.
+                                </div>
+
+                                <h4 style="color: var(--accent-color); margin-top: 25px; margin-bottom: 10px; font-size: 16px;">3. Il Distacco e la Genesi del Sistema Binario (I Frammenti e il Roche Limit)</h4>
+                                <p style="margin-bottom: 12px;">
+                                    Nei <em>Racconti di Belzebù</em>, dall'urto con la cometa Kondur si staccano frammenti principali (indicati in numero di due) che successivamente, catturati dal campo gravitazionale del pianeta, assumono orbite stabili attorno alla Terra.
+                                </p>
+                                <p style="margin-bottom: 12px;">
+                                    La meccanica celeste moderna descrive esattamente questo processo dinamico post-impatto, pur con tempistiche e morfologie di aggregazione differenti:
+                                </p>
+                                <ul style="padding-left: 20px; margin-bottom: 15px; line-height: 1.8;">
+                                    <li style="margin-bottom: 8px;"><strong>Il getto di detriti (debris disk):</strong> L'energia dell'impatto con Theia scagliò nello spazio circostante un enorme toroide di vapori di silicato e detriti fusi (il <em>synestia</em> secondo i modelli termodinamici più recenti di Simon Stewart e Sarah Stewart).</li>
+                                    <li style="margin-bottom: 8px;"><strong>L'aggregazione orbitale (Accrezione):</strong> Questo sciame di frammenti non rimase frammentato indefinitamente; a causa della gravità e delle forze di marea all'interno del Limite di Roche, i detriti si aggregarono rapidamente (in poche migliaia di anni) formando un unico grande corpo sferico: la nostra Luna.</li>
+                                    <li style="margin-bottom: 8px;"><strong>Il residuo dei "due frammenti":</strong> L'accenno gurdjieffiano a una pluralità iniziale di frammenti trova eco nelle simulazioni numeriche moderne, le quali suggeriscono che, subito dopo l'impatto gigante, potrebbero essersi formate temporaneamente due lune in orbita sincrona, le quali successivamente si fusero o la cui componente minore precipitò o fu espulsa, lasciando l'attuale unico satellite stabile.</li>
+                                </ul>
+
+                                <h4 style="color: var(--accent-color); margin-top: 25px; margin-bottom: 10px; font-size: 16px;">4. Sintesi della Realtà Ricostruita: Il Modello "Kondur-Theia"</h4>
+                                <p style="margin-bottom: 12px;">
+                                    Unendo la rigorosa tassonomia gurdjieffiana e l'astrofisica computazionale del XXI secolo, possiamo tracciare un quadro unificato dell'evento originario:
+                                </p>
+                                <p style="margin-bottom: 0; background: rgba(18, 24, 36, 0.8); border: 1px solid var(--border-color); padding: 15px; border-radius: 6px;">
+                                    All'alba del sistema solare, in un'epoca in cui la Terra primordiale (la fase Adeana del pianeta) era un oceano di magma incandescente racchiuso in un'atmosfera primordiale irrespirabile, la traiettoria del pianeta fu intercettata da un corpo errante ad alta eccentricità (il corpo "Kondur" / Theia). L'impatto catastrofico, avvenuto a velocità iperveloci, non distrusse il pianeta ma ne rimodellò la struttura interna, iniettando ferro nel nucleo terrestre e scagliando nell'orbita geocentrica un immenso anello di materia incandescente. Da quel caos di polveri e frammenti, attraverso un rapido processo di accrezione gravitazionale, nacque la Luna, stabilizzando l'asse di rotazione terrestre e ponendo le basi geologiche per i successivi cicli evolutivi.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CAPITOLO 2 CON FUNZIONE MOSTRA/NASCONDI -->
+                    <div style="padding: 20px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 6px;">
+                        <button class="chapter-toggle-btn" onclick="toggleChapter('chap2-content', this)">
+                            <span>Capitolo 2: Anatomia, Biologia ed Evoluzione</span>
+                            <span id="chap2-arrow">▼ Mostra Contenuto</span>
+                        </button>
+                        
+                        <div id="chap2-content" class="chapter-content">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">
+                                <strong style="color: #fff; font-size: 18px;">Bozza Completa Capitolo 2</strong>
+                                <span class="badge active">Bozza Completa</span>
+                            </div>
+
+                            <div style="font-size: 14px; line-height: 1.7; color: var(--text-main);">
+                                
+                                <h4 style="color: var(--accent-color); margin-top: 15px; margin-bottom: 10px; font-size: 16px;">1. L'Architettura dei Tre Cervelli e l'Ilnosoparno Biologico (Dai Microcosmi ai Tetartocosmi)</h4>
+                                <p style="margin-bottom: 12px;">
+                                    Nei <em>Racconti di Belzebù</em>, dopo la stabilizzazione gravitazionale del sistema Terra-Luna mediante l'emissione delle vibrazioni <em>askokinn</em> e il passaggio delle leggi cosmiche al regime <em>Ilnosoparno</em> (un funzionamento relativamente autonomo e auto-sostenuto della biosfera), compaiono sulla superficie terrestre le prime "analogie del Tutto", o <strong>microcosmi</strong> (la flora primordiale), seguiti dai <strong>tetartocosmi</strong> dotati di tre sistemi di centri nervosi indipendenti ("esseri tricerebrali").
+                                </p>
+                                <p style="margin-bottom: 12px;">
+                                    Dal punto di vista della biologia evolutiva e delle neuroscienze moderne, questa tassonomia rispecchia con sorprendente precisione la transizione dall'abiogenesi alla complessità multicellulare, fino all'architettura funzionale del sistema nervoso dei vertebrati superiori:
+                                </p>
+                                <ul style="padding-left: 20px; margin-bottom: 15px; line-height: 1.8;">
+                                    <li style="margin-bottom: 8px;"><strong>Il cervello rettiliano / tronco encefalico e sistema autonomo:</strong> Governato dai ritmi vitali, dall'istinto di sopravvivenza e dalla regolazione omeostatica.</li>
+                                    <li style="margin-bottom: 8px;"><strong>Il sistema limbico / cervello paleo-mammifero:</strong> Sede delle risposte emotive, della memoria affettiva e della reattività immediata agli stimoli ambientali.</li>
+                                    <li style="margin-bottom: 8px;"><strong>La neocorteccia:</strong> Struttura deputata all'astrazione, all'analisi logica e al potenziale sviluppo di una cognizione riflessiva superiore.</li>
+                                </ul>
+
+                                <div style="background: rgba(88, 166, 255, 0.05); border-left: 3px solid var(--accent-color); padding: 12px 16px; margin: 15px 0; border-radius: 0 4px 4px 0;">
+                                    <strong style="color: #fff;">La Sintesi:</strong> La definizione gurdjieffiana di "essere tricerebrale" anticipa la visione sistemica delle neuroscienze contemporanee: l'essere umano non è un'unità monolitica, bensì un ecosistema neurobiologico composto da tre centri di elaborazione distinti che devono operare in coerenza armonica per generare una reale consapevolezza oggettiva.
+                                </div>
+
+                                <h4 style="color: var(--accent-color); margin-top: 25px; margin-bottom: 10px; font-size: 16px;">2. Il Meccanismo dell'Organo Kundabuffer: Il Filtro Percettivo Adattativo</h4>
+                                <p style="margin-bottom: 12px;">
+                                    Nel Capitolo 10 dell'opera, Gurdjieff introduce uno dei passaggi più emblematici dell'intera cosmologia: l'innesto provvisorio dell'<strong>organo kundabuffer</strong> alla base della colonna vertebrale (alla radice dell'antica struttura caudale) da parte dell'Altissima Commissione coordinata dall'Arcangelo Luisos. Lo scopo dichiarato è impedire che gli esseri umani comprendano prematuramente la propria funzione cosmica (sostenere l'equilibrio energetico dei satelliti <em>Lunderperzo</em>/Luna e <em>Anulios</em>) prima di aver maturato la necessaria stabilità interiore. Le proprietà di questo organo alterano la percezione facendo apparire l'irreale come reale e legando ogni impressione ripetuta a una ricerca automatica di piacere e auto-soddisfazione.
+                                </p>
+                                <p style="margin-bottom: 12px;">
+                                    In chiave neurobiologica ed evoluzionistica, il <em>Kundabuffer</em> descrive la comparsa di un <strong>filtro percettivo ed edonico di sopravvivenza</strong>:
+                                </p>
+                                <ul style="padding-left: 20px; margin-bottom: 15px; line-height: 1.8;">
+                                    <li style="margin-bottom: 8px;"><strong>I bias cognitivi e la simulazione predittiva:</strong> La neuroscienza cognitiva dimostra che il cervello non registra la realtà "così com'è", ma costruisce un modello predittivo filtrato da euristiche evolutive utili a ridurre il dispendio energetico e a proteggere l'organismo dallo shock dell'ignoto.</li>
+                                    <li style="margin-bottom: 8px;"><strong>Il circuito dopaminergico della ricompensa:</strong> La ricerca compulsiva di gratificazione immediata e di auto-tranquillizzazione corrisponde al meccanismo neurochimico attraverso cui gli stimoli ripetuti consolidano abitudini automatiche, sostituendo l'indagine oggettiva con il riflesso condizionato.</li>
+                                    <li style="margin-bottom: 8px;"><strong>Il residuo vestigiale (coccige e sistema nervoso enterico/autonomo):</strong> Il riferimento anatomico alla "radice della coda" richiama la transizione evolutiva dei primati verso la postura eretta, in cui il coccige rimane traccia vestigiale di un'antica architettura morfologica mentre i plessi nervosi inferiori continuano a governare gli impulsi istintivi e viscerali.</li>
+                                </ul>
+
+                                <h4 style="color: var(--accent-color); margin-top: 25px; margin-bottom: 10px; font-size: 16px;">3. La Rimozione dell'Organo e la Cristallizzazione Ereditaria degli Automatismi</h4>
+                                <p style="margin-bottom: 12px;">
+                                    Secondo la narrazione di Belzebù, trascorsi tre anni secondo il calcolo oggettivo del tempo, l'Altissima Commissione — guidata dall'Arci-Serafino Sevotephtra — verifica che l'equilibrio orbitale dei satelliti non richiede più quel palliativo e procede alla <strong>rimozione definitiva dell'organo kundabuffer</strong>. Tuttavia, pur essendo scomparso l'organo fisico, le <strong>conseguenze delle sue proprietà</strong> avevano già iniziato a cristallizzarsi nello psichismo umano e a trasmettersi di generazione in generazione come una sorta di "seconda natura".
+                                </p>
+                                <p style="margin-bottom: 12px;">
+                                    Nella biologia e nella psicologia contemporanea, questo fenomeno trova riscontro in tre meccanismi ben documentati:
+                                </p>
+                                <ul style="padding-left: 20px; margin-bottom: 15px; line-height: 1.8;">
+                                    <li style="margin-bottom: 8px;"><strong>Ereditarietà epigenetica e comportamentale:</strong> Esperienze ambientali, risposte allo stress e modelli adattativi possono lasciare tracce regolative sull'espressione genica e venire trasmessi culturalmente e neurobiologicamente attraverso l'apprendimento precoce.</li>
+                                    <li style="margin-bottom: 8px;"><strong>Plasticità sinaptica (Legge di Hebb):</strong> I circuiti neuronali attivati ripetutamente si rafforzano fisicamente; una volta consolidata una rete di abitudini difensive (egoismo, vanità, auto-giustificazione), essa continua a operare per inerzia anche quando lo stimolo originario che l'aveva generata non esiste più.</li>
+                                    <li style="margin-bottom: 8px;"><strong>Il "secondo satellite" dimenticato (<em>Anulios</em> / <em>Kimespai</em>):</strong> La perdita della percezione sottile fa sì che l'uomo contemporaneo riconosca soltanto il corpo maggiore (la Luna) e ignori le componenti più fini o secondarie del proprio ambiente cosmico e interiore, scambiando ciò che è reale per un'illusione e viceversa.</li>
+                                </ul>
+
+                                <h4 style="color: var(--accent-color); margin-top: 25px; margin-bottom: 10px; font-size: 16px;">4. Sintesi della Realtà Ricostruita: Il Modello Neuro-Evolutivo "Ilnosoparno-Kundabuffer"</h4>
+                                <p style="margin-bottom: 12px;">
+                                    Integrando l'antropologia cosmica dei <em>Racconti di Belzebù</em> con la biologia evolutiva e le scienze cognitive, emerge una lettura coerente dell'evoluzione umana:
+                                </p>
+                                <p style="margin-bottom: 0; background: rgba(18, 24, 36, 0.8); border: 1px solid var(--border-color); padding: 15px; border-radius: 6px;">
+                                    Comparsa in una biosfera ormai stabilizzata (<em>Ilnosoparno</em>), la specie umana si è sviluppata come un sistema complesso a tre centri (istintivo, emotivo e cognitivo), dotato in potenza di tutte le facoltà necessarie per una comprensione oggettiva della realtà. Per proteggere questo organismo ancora fragile dal trauma di una consapevolezza prematura, l'evoluzione ha attivato un potente filtro adattativo (<em>Kundabuffer</em>): un insieme di bias percettivi, riflessi condizionati e circuiti di gratificazione immediata. Anche dopo il superamento di quella fase primordiale, tali schemi si sono cristallizzati nella cultura e nelle abitudini neurali della specie, trasformando un meccanismo temporaneo di difesa in un automatismo cronico. Il "risveglio" dell'uomo moderno consiste dunque nel riconoscere e disattivare volontariamente queste cristallizzazioni ereditarie, riportando i tre cervelli al loro funzionamento armonico originario.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CAPITOLO 3 -->
+                    <div style="padding: 15px; background: var(--bg-color); border: 1px solid var(--border-color); border-radius: 6px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                            <strong style="color: #fff;">Capitolo 3: Cicli Storici, Civiltà e Trasmissione del Sapere</strong>
+                            <span class="badge progressing">In Sviluppo</span>
+                        </div>
+                        <p style="font-size: 13px; color: var(--text-muted); margin: 0;">Analisi delle civiltà antiche, della perdita delle leggi cosmiche fondamentali e dei tentativi di riequilibrio.</p>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="contact-callout" style="margin-top: 30px;">
+                💡 <strong>Vuoi approfondire o contribuire?</strong> Richiedi il materiale o invia le tue note di ricerca tramite i <a onclick="showSection('contatti')">contatti</a> per integrare nuovi passaggi o proporre correlazioni scientifiche.
+            </div>
+        </div>
+
+        <!-- SEZIONE MAPPE EARTH -->
+        <div id="section-mappe" class="page-section">
+            <div class="hero">
+                <h1>Mappe Earth &bull; Archivio KML Territoriale</h1>
+                <div class="symbol-separator">⊙ ─── ⊗ ─── ⊙</div>
+                <p>Database cartografico centralizzato per l'osservazione tridimensionale, la triangolazione dei nodi di flusso planetari e l'analisi geometrica del terreno.</p>
+                <div class="status-bar"><div class="status-dot"></div>Sistema Satellitare &bull; Viewer KML Attivo</div>
+            </div>
+
+            <h2 class="section-title">Elenco Ricerche Territoriali (Database KML)</h2>
+            <p style="color: var(--text-muted); font-size: 14px; margin-bottom: 20px;">Clicca su una ricerca nella tabella per visionare direttamente il file KML nella mappa interattiva sottostante o scaricarlo.</p>
+            
+            <table class="research-table">
+                <thead>
+                    <tr>
+                        <th>Codice Mappa</th>
+                        <th>Nome / Area di Studio</th>
+                        <th>Rilevazione / Coordinate</th>
+                        <th>Opzioni</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="clickable-row" onclick="loadKmlViewer('Linea di San Michele', 'kml/Linea%20di%20San%20Michele.kml')">
+                        <td style="font-family: monospace; font-weight: bold; color: var(--accent-color);">MAP-01 🔗</td>
+                        <td style="color: var(--accent-color); font-weight: bold;">Linea di San Michele (Allineamento) ➔</td>
+                        <td>Territorio Globale</td>
+                        <td><span class="badge active">Visualizza & Scarica</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="loadKmlViewer('Anomalie e Nodi Energetici Geomorfologici', 'kml/Anomalie%20e%20Nodi%20Energetici%20Geomorfologici.kml')">
+                        <td style="font-family: monospace; font-weight: bold; color: var(--accent-color);">MAP-02 🔗</td>
+                        <td style="color: var(--accent-color); font-weight: bold;">Anomalie e Nodi Energetici Geomorfologici ➔</td>
+                        <td>Territorio / Analisi</td>
+                        <td><span class="badge active">Visualizza & Scarica</span></td>
+                    </tr>
+                    <tr class="clickable-row" onclick="loadKmlViewer('Città del Mondo Nuovo', 'kml/Citta%27%20del%20Mondo%20Nuovo.kml')">
+                        <td style="font-family: monospace; font-weight: bold; color: var(--accent-color);">MAP-03 🔗</td>
+                        <td style="color: var(--accent-color); font-weight: bold;">Città del Mondo Nuovo ➔</td>
+                        <td>Territorio / Ricerca</td>
+                        <td><span class="badge active">Visualizza & Scarica</span></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div id="viewer-container" class="card" style="display: none; margin-top: 40px;">
+                <div class="card-meta"><span id="viewer-meta-icon">🌐</span> <span id="viewer-title-label">Viewer Mappa KML</span></div>
+                <h3 id="viewer-title">Seleziona una mappa</h3>
+                <p>Anteprima visiva interattiva del file KML direttamente nel browser.</p>
+                
+                <div id="map-view-container"></div>
+
+                <div class="map-actions">
+                    <a id="btn-download-kml" href="#" class="btn-action" download>📥 Scarica File KML Originale</a>
+                    <button class="btn-action" onclick="document.getElementById('kml-local-input').click()">📂 Carica KML dal computer</button>
+                    <input type="file" id="kml-local-input" accept=".kml" style="display: none;">
+                    <button class="btn-action" onclick="closeViewer()" style="background-color: var(--border-color); color: #fff;">✖ Chiudi Viewer</button>
+                </div>
+
+                <div class="kml-info-card">
+                    <h3>💡 Consiglio per una visualizzazione ottimale</h3>
+                    <p class="kml-intro">
+                        Per un'esperienza di esplorazione più approfondita e tridimensionale, ti consigliamo di scaricare il file KML e visualizzarlo direttamente su <strong>Google Earth</strong>:
+                    </p>
+
+                    <ol class="kml-steps">
+                        <li>Clicca sul pulsante <strong>"SCARICA FILE KML ORIGINALE"</strong>.</li>
+                        <li>Apri <a href="https://earth.google.com/web/" target="_blank" rel="noopener">Google Earth Web</a> (o l'applicazione desktop / mobile).</li>
+                        <li>Dal menu laterale, seleziona <strong>Progetti</strong> &rarr; <strong>Apri</strong> &rarr; <strong>Importa file KML da computer</strong>.</li>
+                        <li>Esplora la mappa e analizza i singoli punti nel dettaglio.</li>
+                    </ol>
+
+                    <hr class="kml-divider">
+
+                    <p class="kml-note">
+                        Questo studio è frutto di passione, ricerca e costante evoluzione. Se noti imprecisioni, desideri proporre correzioni, suggerire nuove correlazioni o condividere materiale di approfondimento, ogni contributo è sinceramente benvenuto.
+                    </p>
+
+                    <div class="contact-callout">
+                        📩 <strong>Vuoi collaborare?</strong> Ti invitiamo ad andare nella sezione <a onclick="showSection('contatti')">Contatti</a> del sito: lì potrai inviarci un messaggio e caricare direttamente i tuoi file o articoli con tutti i dettagli.<br><br>
+                        💡 <strong>Vuoi approfondire o contribuire?</strong> Richiedi il PDF completo della ricerca tramite i <a onclick="showSection('contatti')">contatti</a> per studiare i dati, aggiungere il tuo contributo o proporre nuove analisi del progetto.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SEZIONE CONTATTI -->
+        <div id="section-contatti" class="page-section">
+            <div class="hero">
+                <h1>Canali di Interazione e Inoltro Dati</h1>
+                <div class="symbol-separator">⊙ ─── ⊗ ─── ⊙</div>
+                <p>Interfaccia di invio riservato per dataset, allegati, immagini e segnalazioni. I materiali inviati verranno esaminati in modo riservato per l'eventuale integrazione nelle sezioni di ricerca.</p>
+            </div>
+
+            <h2 class="section-title">Inoltro Riservato Comunicazioni</h2>
+            <div class="contact-grid">
+                <div class="info-panel">
+                    <h3>Linee Guida per i Contributi</h3>
+                    <p>Al fine di ottimizzare l'elaborazione dei flussi informativi, ti preghiamo di attenerti ai criteri di osservazione oggettiva e accuratezza dei dati.</p>
+                    <p style="font-size: 13px; color: var(--text-muted); margin-top: 20px;">
+                        ✔ Comunicazione protetta tramite modulo riservato.<br>
+                        ✔ Puoi selezionare o **trascinare** più file/immagini nel box: verranno accumulati in lista con anteprima.<br>
+                        ✔ I contributi validati verranno integrati nelle schede operative.
+                    </p>
+                </div>
+                <div class="contact-form">
+                    <form id="uploadForm" action="https://formsubmit.co/orione30@protonmail.com" method="POST" enctype="multipart/form-data">
+                        
+                        <input type="hidden" name="_subject" value="[TorusProject] Nuovo Contributo Riservato">
+                        <input type="hidden" name="_template" value="table">
+                        <input type="hidden" name="_captcha" value="false">
+
+                        <div class="form-group">
+                            <label for="name">Identificativo / Pseudonimo Operatore</label>
+                            <input type="text" id="name" name="Nome_Operatore" class="form-control" placeholder="Es. Operatore 07" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Canale Email di Risposta (Invisibile al pubblico)</label>
+                            <input type="email" id="email" name="Email_Contatto" class="form-control" placeholder="nome@esempio.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="ambito">Sezione / Ambito del Contributo</label>
+                            <select id="ambito" name="Sezione_Destinazione" class="form-control">
+                                <option value="Onde Bentov / Asse Frequenziale">TOR-01A - Mappatura Onde Bentov</option>
+                                <option value="Armonia Precessionale / Asse Astrofisico">PRC-25K - Trattato Armonia Precessionale</option>
+                                <option value="Triangolazione Nodi / Asse Matrice">MAT-03B - Triangolazione Nodi Terreno</option>
+                                <option value="Meccanica Ottave / Asse Meccanico">GUR-07M - Meccanica delle Ottave</option>
+                                <option value="Saggio Belzebù / Asse Cosmologico">BEL-02S - Saggio Integrato Scienza e Belzebù</option>
+                                <option value="Altro / Generale">Altra Segnalazione Generica</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Messaggio / Dati da Inviare</label>
+                            <textarea id="message" name="Dati_e_Note" class="form-control" rows="4" placeholder="Inserisci qui i dati, le coordinate o la descrizione..." required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>📎 Allega File / Immagini (Trascina o Clicca)</label>
+                            <div id="drop-area" class="file-drop-area" onclick="document.getElementById('attachment').click();">
+                                <span style="color: var(--accent-color); font-weight: bold; font-size: 13px;">📁 Clicca qui o trascina i file direttamente in questo box</span>
+                                <input type="file" id="attachment" name="attachment" style="display: none;" multiple accept="image/*,.pdf,.zip,.txt,.kml,.kmz">
+                            </div>
+                            <ul id="file-list"></ul>
+                        </div>
+
+                        <button type="submit" class="btn-submit">🚀 Invia al Centro Ricerche</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modale Zoom Immagini -->
+    <div id="imageModal" class="modal" onclick="closeModal()">
+        <span class="modal-close">&times;</span>
+        <img class="modal-content" id="imgModalTarget">
+    </div>
+
+    <footer>
+        <div class="footer-symbols">🜁 🜂 🜃 🜄</div>
+        <p>&copy; 2026 TorusProject &bull; Studio e Divulgazione Scientifica Indipendente.</p>
+    </footer>
+
+    <!-- Leaflet JS e plugin Leaflet-Omnivore -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-omnivore/0.3.4/leaflet-omnivore.min.js"></script>
+
+    <!-- Dati KML incorporati (generati con converti-kml.html): permettono di vedere le mappe anche aprendo il sito dal disco -->
+    <script src="kml-data.js"></script>
+
+    <script>
+        // GESTIONE VISIBILITA' CAPITOLI PIEGHEVOLI
+        function toggleChapter(contentId, btnEl) {
+            const content = document.getElementById(contentId);
+            const arrow = btnEl.querySelector('span:last-child');
+            if (content.classList.contains('show')) {
+                content.classList.remove('show');
+                arrow.textContent = '▼ Mostra Contenuto';
+            } else {
+                content.classList.add('show');
+                arrow.textContent = '▲ Nascondi Contenuto';
+            }
+        }
+
+        // GESTIONE CONTEGGIO VISITE CLOUD CONDIVISO (Incrementa a ogni accesso o F5 da qualsiasi dispositivo)
+        async function initVisitsCounter() {
+            const container = document.getElementById('counter-digits');
+            if (!container) return;
+
+            const namespace = "torusproject_site_uff";
+            const key = "visite_totali";
+            let visits;
+
+            try {
+                let response = await fetch(`https://api.counterapi.dev/v1/${namespace}/${key}/up`);
+                if (response.ok) {
+                    let data = await response.json();
+                    visits = data.count;
+                } else {
+                    throw new Error("API non disponibile");
+                }
+            } catch (error) {
+                visits = parseInt(localStorage.getItem('torus_visits_fallback') || '3', 10) + 1;
+                localStorage.setItem('torus_visits_fallback', visits);
+            }
+
+            const countStr = String(visits).padStart(6, '0');
+            container.innerHTML = '';
+            for (let i = 0; i < countStr.length; i++) {
+                const digitEl = document.createElement('div');
+                digitEl.className = 'visite-totali-digit';
+                digitEl.textContent = countStr[i];
+                container.appendChild(digitEl);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', initVisitsCounter);
+
+        // GESTIONE NAVIGAZIONE
+        function showSection(sectionId) {
+            document.querySelectorAll('.page-section').forEach(section => {
+                section.classList.remove('active-section');
+            });
+            document.querySelectorAll('nav a').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            if (sectionId === 'home') {
+                document.getElementById('section-home').classList.add('active-section');
+                document.getElementById('nav-home').classList.add('active');
+            } else if (sectionId === 'ricerca') {
+                document.getElementById('section-ricerca').classList.add('active-section');
+                document.getElementById('nav-ricerca').classList.add('active');
+            } else if (sectionId === 'mappe') {
+                document.getElementById('section-mappe').classList.add('active-section');
+                document.getElementById('nav-mappe').classList.add('active');
+            } else if (sectionId === 'contatti') {
+                document.getElementById('section-contatti').classList.add('active-section');
+                document.getElementById('nav-contatti').classList.add('active');
+            } else if (sectionId === 'bentov-detail') {
+                document.getElementById('section-bentov-detail').classList.add('active-section');
+                document.getElementById('nav-ricerca').classList.add('active');
+                
+                setTimeout(() => {
+                    initMagnifier("bentov-img-1", "magnifier-glass-1", 2.5);
+                    initMagnifier("bentov-img-2", "magnifier-glass-2", 2.5);
+                    initMagnifier("bentov-img-3", "magnifier-glass-3", 2.5);
+                    initMagnifier("bentov-img-4", "magnifier-glass-4", 2.5);
+                }, 100);
+            } else if (sectionId === 'precessionale-detail') {
+                document.getElementById('section-precessionale-detail').classList.add('active-section');
+                document.getElementById('nav-ricerca').classList.add('active');
+                if (planetsContainer.children.length === 0) {
+                    renderPlanetCards();
+                }
+            } else if (sectionId === 'gur-detail') {
+                document.getElementById('section-gur-detail').classList.add('active-section');
+                document.getElementById('nav-ricerca').classList.add('active');
+                
+                setTimeout(() => {
+                    initMagnifier("gur-img-1", "magnifier-glass-gur-1", 2.5);
+                    initMagnifier("gur-img-2", "magnifier-glass-gur-2", 2.5);
+                    initMagnifier("gur-img-3", "magnifier-glass-gur-3", 2.5);
+                    initMagnifier("gur-img-4", "magnifier-glass-gur-4", 2.5);
+                    initMagnifier("gur-img-5", "magnifier-glass-gur-5", 2.5);
+                    initMagnifier("gur-img-6", "magnifier-glass-gur-6", 2.5);
+                    initMagnifier("gur-img-7", "magnifier-glass-gur-7", 2.5);
+                    initMagnifier("gur-img-8", "magnifier-glass-gur-8", 2.5);
+                    initMagnifier("gur-img-9", "magnifier-glass-gur-9", 2.5);
+                }, 100);
+            } else if (sectionId === 'belzebu-detail') {
+                document.getElementById('section-belzebu-detail').classList.add('active-section');
+                document.getElementById('nav-ricerca').classList.add('active');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openAnomaliesMap() {
+            showSection('mappe');
+            loadKmlViewer('Anomalie e Nodi Energetici Geomorfologici', 'kml/Anomalie%20e%20Nodi%20Energetici%20Geomorfologici.kml');
+        }
+
+        /* STRUTTURA DI RICERCA SAGGIO BELZEBU (BEL-02S) */
+        const belzebuDatabase = [
+            {
+                term: "Kondur",
+                chapter: "Capitolo 1: La Genesi Ignea",
+                snippet: "...la cometa Kondur intersecò l'orbita terrestre provocando una terribile catastrofe e lo stacco di frammenti...",
+                science: "Protopianeta Theia (Giant Impact Hypothesis)",
+                desc: "Planetesimo o corpo anomalo ad alta eccentricità la cui collisione con la proto-Terra ha generato la Luna."
+            },
+            {
+                term: "Luna",
+                chapter: "Capitolo 1: La Genesi Ignea",
+                snippet: "...frammenti catturati dal campo gravitazionale del pianeta formarono la Luna, stabilizzando l'asse terrestre...",
+                science: "Accrezione Satellitare e Limite di Roche",
+                desc: "Processo di ri-accrezione rapida dei detriti magmatici in orbita geocentrica."
+            },
+            {
+                term: "Kundabuffer",
+                chapter: "Capitolo 2: Anatomia, Biologia ed Evoluzione",
+                snippet: "...innestare laggiù a titolo provvisorio nella presenza generale di ogni essere tricerebrale un certo organo... le conseguenze delle sue proprietà avevano già cominciato a cristallizzarsi...",
+                science: "Bias Cognitivi, Circuiti di Gratificazione e Plasticità Epigenetica",
+                desc: "Filtro percettivo ed edonico primordiale i cui schemi automatizzati tendono a cristallizzarsi e trasmettersi."
+            },
+            {
+                term: "Tricerebrale",
+                chapter: "Capitolo 2: Anatomia, Biologia ed Evoluzione",
+                snippet: "...i microcosmi si aggregarono a costituire varie forme di tetartocosmi a tre sistemi di cervelli...",
+                science: "Integrazione Neurobiologica (Istinto, Emozione, Cognizione)",
+                desc: "Architettura funzionale a tre centri di elaborazione che necessitano di coordinamento per la ragione oggettiva."
+            },
+            {
+                term: "Ilnosoparno",
+                chapter: "Capitolo 2: Anatomia, Biologia ed Evoluzione",
+                snippet: "...quando le due leggi cosmiche fondamentali funzionano in maniera ilnosoparniana... apparvero le analogie del Tutto...",
+                science: "Autopoiesi e Stabilizzazione della Biosfera",
+                desc: "Regime di equilibrio dinamico auto-sostenuto che consente lo sviluppo della complessità biologica."
+            }
+        ];
+
+        function runBelzebuSearch() {
+            const query = document.getElementById('belzebu-search-input').value.trim().toLowerCase();
+            const resultsBox = document.getElementById('belzebu-search-results');
+            if (!query) {
+                resultsBox.innerHTML = '<p style="color: var(--text-muted); font-style: italic; margin: 0;">Inserisci una parola chiave per effettuare la ricerca.</p>';
+                return;
+            }
+
+            const matches = belzebuDatabase.filter(item => 
+                item.term.toLowerCase().includes(query) || 
+                item.snippet.toLowerCase().includes(query) ||
+                item.science.toLowerCase().includes(query)
+            );
+
+            if (matches.length === 0) {
+                resultsBox.innerHTML = `<p style="color: var(--accent-color); margin: 0;">Nessun risultato trovato per "<strong>${query}</strong>". La struttura è pronta per accogliere nuovi dati durante lo sviluppo del saggio.</p>`;
+                return;
+            }
+
+            let html = '';
+            matches.forEach(m => {
+                html += `
+                    <div style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">
+                        <div style="font-weight: bold; color: #fff; margin-bottom: 4px;">${m.chapter} &bull; <span style="color: var(--accent-color);">${m.term}</span></div>
+                        <p style="font-size: 13px; color: var(--text-main); margin: 4px 0;"><em>"${m.snippet}"</em></p>
+                        <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
+                            <strong>Correlazione Scientifica:</strong> <span style="color: var(--accent-color);">${m.science}</span> — ${m.desc}
+                        </div>
+                    </div>
+                `;
+            });
+            resultsBox.innerHTML = html;
+        }
+
+        function quickBelzebuSearch(term) {
+            document.getElementById('belzebu-search-input').value = term;
+            runBelzebuSearch();
+            document.getElementById('belzebu-search-input').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        /* GESTIONE MAPPE LEAFLET KML */
+        let mapInstance = null;
+
+        function loadKmlViewer(title, kmlUrl) {
+            const container = document.getElementById('viewer-container');
+            container.style.display = 'block';
+            document.getElementById('viewer-title').innerText = title;
+            document.getElementById('btn-download-kml').href = kmlUrl;
+
+            container.scrollIntoView({ behavior: 'smooth' });
+
+            if (!mapInstance) {
+                mapInstance = L.map('map-view-container').setView([41.9028, 12.4964], 6);
+                // Mappe base Esri: gratuite, senza chiave API e senza blocchi per mancanza di referer
+                const esriAttr = 'Tiles &copy; Esri &mdash; Source: Esri, HERE, Garmin, USGS, NGA, Maxar, Earthstar Geographics, OpenStreetMap contributors';
+                const esriUrl = (name) => 'https://server.arcgisonline.com/ArcGIS/rest/services/' + name + '/MapServer/tile/{z}/{y}/{x}';
+
+                const baseScura = L.layerGroup([
+                    L.tileLayer(esriUrl('Canvas/World_Dark_Gray_Base'), { attribution: esriAttr, maxNativeZoom: 16, maxZoom: 19 }),
+                    L.tileLayer(esriUrl('Canvas/World_Dark_Gray_Reference'), { maxNativeZoom: 16, maxZoom: 19 })
+                ]);
+                const baseStrade = L.tileLayer(esriUrl('World_Street_Map'), { attribution: esriAttr, maxNativeZoom: 19, maxZoom: 19 });
+                const baseSatellite = L.tileLayer(esriUrl('World_Imagery'), { attribution: esriAttr, maxNativeZoom: 19, maxZoom: 19 });
+                const baseTopo = L.tileLayer(esriUrl('World_Topo_Map'), { attribution: esriAttr, maxNativeZoom: 19, maxZoom: 19 });
+
+                baseScura.addTo(mapInstance);
+                // Se le tessere scure non si caricano, passa automaticamente alla mappa Strade
+                let erroriTessere = 0;
+                baseScura.eachLayer(function (tl) {
+                    tl.on('tileerror', function () {
+                        erroriTessere++;
+                        if (erroriTessere === 6 && mapInstance.hasLayer(baseScura)) {
+                            mapInstance.removeLayer(baseScura);
+                            baseStrade.addTo(mapInstance);
+                        }
+                    });
+                });
+                L.control.layers({
+                    'Mappa scura': baseScura,
+                    'Strade': baseStrade,
+                    'Satellite': baseSatellite,
+                    'Topografica': baseTopo
+                }, null, { position: 'topright' }).addTo(mapInstance);
+            } else {
+                mapInstance.invalidateSize();
+            }
+            setTimeout(() => mapInstance.invalidateSize(), 200);
+
+            clearKmlLayers();
+            showMapMessage('Caricamento della mappa in corso...');
+
+            // 1) KML incorporati in kml-data.js (funziona anche da disco)
+            const embedded = findEmbeddedKml(kmlUrl);
+            if (embedded) {
+                let layer = null;
+                try {
+                    layer = omnivore.kml.parse(embedded.text);
+                    layer.addTo(mapInstance);
+                } catch (err) {
+                    layer = null; // KML incorporato non valido: prova il caricamento normale
+                }
+                if (layer) {
+                    try {
+                        const blob = new Blob([embedded.text], { type: 'application/vnd.google-earth.kml+xml' });
+                        const dl = document.getElementById('btn-download-kml');
+                        dl.href = URL.createObjectURL(blob);
+                        dl.setAttribute('download', embedded.name);
+                    } catch (err) {}
+                    handleKmlReady(layer);
+                    return;
+                }
+            }
+
+            // 2) Caricamento normale dalla cartella kml (richiede il sito online)
+            // Elenco di nomi file da provare (apostrofo/accento nel nome sono la causa più frequente di "file non trovato")
+            const kmlRequestId = ++currentKmlRequest;
+            const candidates = buildKmlCandidates(kmlUrl);
+            tryKmlCandidates(candidates, 0, kmlRequestId, []);
+        }
+
+        let currentKmlRequest = 0;
+
+        function normalizeKmlName(n) {
+            return n.replace(/\.kml$/i, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/gi, '').toLowerCase();
+        }
+
+        function findEmbeddedKml(kmlUrl) {
+            if (typeof KML_DATA === 'undefined' || !KML_DATA) return null;
+            let decoded = kmlUrl;
+            try { decoded = decodeURIComponent(kmlUrl); } catch (e) {}
+            const wanted = normalizeKmlName(decoded.slice(decoded.lastIndexOf('/') + 1));
+            const key = Object.keys(KML_DATA).find(k => normalizeKmlName(k) === wanted);
+            return key ? { name: key, text: KML_DATA[key] } : null;
+        }
+
+
+        function buildKmlCandidates(kmlUrl) {
+            let decoded = kmlUrl;
+            try { decoded = decodeURIComponent(kmlUrl); } catch (e) {}
+            const slash = decoded.lastIndexOf('/');
+            const folder = slash >= 0 ? decoded.slice(0, slash + 1) : '';
+            const name = slash >= 0 ? decoded.slice(slash + 1) : decoded;
+
+            const variants = [
+                name,
+                name.replace(/a'/g, 'à'),
+                name.replace(/a'/g, 'à').normalize('NFD'),
+                name.replace(/a'/g, 'a'),
+                name.replace(/'/g, ''),
+                name.replace(/'/g, '\u2019'),
+                name.replace(/ /g, '_'),
+                name.replace(/ /g, '')
+            ];
+            const seen = new Set();
+            const urls = [];
+            variants.forEach(v => {
+                const u = folder + encodeURIComponent(v).replace(/'/g, '%27');
+                if (!seen.has(u)) { seen.add(u); urls.push({ url: u, label: v }); }
+            });
+            return urls;
+        }
+
+        function tryKmlCandidates(list, i, requestId, failed) {
+            if (requestId !== currentKmlRequest) return; // è stata scelta un'altra mappa nel frattempo
+            if (i >= list.length) {
+                const sulDisco = location.protocol === 'file:';
+                showMapMessage(sulDisco
+                    ? 'Il browser blocca la lettura dei file KML aprendo la pagina dal disco. Usa "Carica KML dal computer" oppure pubblica il sito online.'
+                    : 'File KML non trovato nella cartella "kml". Nomi provati: ' + failed.join(' | ') + '. Verifica il nome esatto del file.');
+                return;
+            }
+            const item = list[i];
+            omnivore.kml(item.url)
+                .on('ready', function (e) {
+                    if (requestId !== currentKmlRequest) return;
+                    document.getElementById('btn-download-kml').href = item.url;
+                    handleKmlReady(e.target);
+                })
+                .on('error', function () {
+                    failed.push(item.label);
+                    tryKmlCandidates(list, i + 1, requestId, failed);
+                })
+                .addTo(mapInstance);
+        }
+
+        function clearKmlLayers() {
+            if (!mapInstance) return;
+            mapInstance.eachLayer(function (layer) {
+                if (layer instanceof L.GeoJSON) {
+                    mapInstance.removeLayer(layer);
+                }
+            });
+        }
+
+        function showMapMessage(text) {
+            const box = document.getElementById('map-view-container');
+            let el = document.getElementById('map-msg');
+            if (!text) { if (el) el.remove(); return; }
+            if (!el) {
+                el = document.createElement('div');
+                el.id = 'map-msg';
+                el.className = 'map-msg';
+                box.appendChild(el);
+            }
+            el.textContent = text;
+        }
+
+        function handleKmlReady(layer) {
+            const n = layer.getLayers().length;
+            if (n > 0) {
+                const bounds = layer.getBounds();
+                try {
+                    if (bounds.isValid()) mapInstance.fitBounds(bounds, { padding: [30, 30], maxZoom: 16 });
+                } catch (err) {}
+                showMapMessage('');
+            } else {
+                showMapMessage('Il file KML è stato letto ma non contiene punti o linee visualizzabili.');
+            }
+        }
+
+        // Caricamento di un KML scelto dal computer (funziona anche aprendo la pagina dal disco)
+        document.addEventListener('DOMContentLoaded', function () {
+            const input = document.getElementById('kml-local-input');
+            if (!input) return;
+            input.addEventListener('change', function () {
+                const file = input.files[0];
+                if (!file || !mapInstance) return;
+                const reader = new FileReader();
+                reader.onload = function () {
+                    try {
+                        clearKmlLayers();
+                        const layer = omnivore.kml.parse(reader.result);
+                        layer.addTo(mapInstance);
+                        handleKmlReady(layer);
+                        document.getElementById('viewer-title').innerText = file.name;
+                    } catch (err) {
+                        showMapMessage('File KML non valido.');
+                    }
+                };
+                reader.readAsText(file);
+                input.value = '';
+            });
+        });
+
+        function closeViewer() {
+            document.getElementById('viewer-container').style.display = 'none';
+        }
+
+        /* GESTIONE SINTETIZZATORE E EQUALIZZATORE ARMONICO */
+        const planetData = [
+            { name: "Sole", color: "#f59e0b", period: 100, cousto: 126.22, p432: 128.00, solfeggio: 174.00, equal: 130.81 },
+            { name: "Mercurio", color: "#9ca3af", period: 0.24, cousto: 141.27, p432: 144.00, solfeggio: 285.00, equal: 146.83 },
+            { name: "Venere", color: "#f43f5e", period: 0.62, cousto: 221.23, p432: 216.00, solfeggio: 396.00, equal: 220.00 },
+            { name: "Terra", color: "#3b82f6", period: 1.00, cousto: 194.18, p432: 192.00, solfeggio: 417.00, equal: 196.00 },
+            { name: "Marte", color: "#ef4444", period: 1.88, cousto: 144.72, p432: 144.00, solfeggio: 528.00, equal: 146.83 },
+            { name: "Giove", color: "#fb923c", period: 11.86, cousto: 183.58, p432: 180.00, solfeggio: 639.00, equal: 185.00 },
+            { name: "Saturno", color: "#eab308", period: 29.46, cousto: 147.85, p432: 144.00, solfeggio: 741.00, equal: 146.83 },
+            { name: "Urano", color: "#06b6d4", period: 84.01, cousto: 207.36, p432: 208.00, solfeggio: 852.00, equal: 207.65 },
+            { name: "Nettuno", color: "#6366f1", period: 164.79, cousto: 211.44, p432: 216.00, solfeggio: 963.00, equal: 220.00 },
+            { name: "Plutone", color: "#8b5cf6", period: 248.09, cousto: 140.25, p432: 135.00, solfeggio: 432.00, equal: 138.59 }
+        ];
+
+        let audioCtx = null;
+        let masterGain = null;
+        let analyser = null;
+        let isPlaying = false;
+        let activeScale = 'cousto';
+        let enableAM = true;
+        const synthNodes = [];
+
+        const btnPlay = document.getElementById('btn-play');
+        const scaleSelect = document.getElementById('scale-select');
+        const masterVolumeInput = document.getElementById('master-volume');
+        const orbitModSelect = document.getElementById('orbit-mod');
+        const planetsContainer = document.getElementById('planets-container');
+        const canvas = document.getElementById('visualizer');
+        const canvasCtx = canvas.getContext('2d');
+
+        function initAudio() {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = parseFloat(masterVolumeInput.value);
+
+            analyser = audioCtx.createAnalyser();
+            analyser.fftSize = 2048;
+
+            masterGain.connect(analyser);
+            analyser.connect(audioCtx.destination);
+
+            planetData.forEach((planet, index) => {
+                const carrier = audioCtx.createOscillator();
+                carrier.type = 'sine';
+                carrier.frequency.value = planet[activeScale];
+
+                const modulator = audioCtx.createOscillator();
+                modulator.type = 'sine';
+                const modFreq = 0.05 / Math.sqrt(planet.period); 
+                modulator.frequency.value = modFreq;
+
+                const modGain = audioCtx.createGain();
+                modGain.gain.value = enableAM ? 0.4 : 0.0;
+
+                const planetGain = audioCtx.createGain();
+                planetGain.gain.value = 0;
+
+                modulator.connect(modGain);
+                carrier.connect(planetGain);
+                modGain.connect(planetGain.gain);
+                planetGain.connect(masterGain);
+
+                carrier.start();
+                modulator.start();
+
+                synthNodes.push({
+                    carrier: carrier,
+                    modulator: modulator,
+                    modGain: modGain,
+                    planetGain: planetGain,
+                    data: planet
+                });
+            });
+
+            drawVisualizer();
+        }
+
+        function renderPlanetCards() {
+            planetsContainer.innerHTML = '';
+            planetData.forEach((planet, index) => {
+                const card = document.createElement('div');
+                card.className = 'planet-card';
+                card.style.borderLeftColor = planet.color;
+
+                const freq = planet[activeScale];
+
+                card.innerHTML = `
+                    <div class="planet-header">
+                        <span class="planet-name" style="color:${planet.color}">${planet.name}</span>
+                        <span class="planet-freq" id="freq-${index}">${freq.toFixed(2)} Hz</span>
+                    </div>
+                    <div class="slider-container">
+                        <label style="margin:0;">Vol</label>
+                        <input type="range" id="vol-${index}" min="0" max="1" step="0.01" value="0">
+                        <span class="val-display" id="val-${index}">0%</span>
+                    </div>
+                `;
+
+                planetsContainer.appendChild(card);
+
+                const slider = card.querySelector(`#vol-${index}`);
+                const display = card.querySelector(`#val-${index}`);
+
+                slider.addEventListener('input', (e) => {
+                    const val = parseFloat(e.target.value);
+                    display.textContent = Math.round(val * 100) + '%';
+                    if (synthNodes[index]) {
+                        synthNodes[index].planetGain.gain.setTargetAtTime(val, audioCtx.currentTime, 0.05);
+                    }
+                });
+            });
+        }
+
+        function updateFrequencies() {
+            synthNodes.forEach((node, index) => {
+                const newFreq = node.data[activeScale];
+                node.carrier.frequency.setTargetAtTime(newFreq, audioCtx.currentTime, 0.1);
+                const freqDisplay = document.getElementById(`freq-${index}`);
+                if (freqDisplay) {
+                    freqDisplay.textContent = newFreq.toFixed(2) + ' Hz';
+                }
+            });
+        }
+
+        function updateAMState() {
+            synthNodes.forEach(node => {
+                if (enableAM) {
+                    node.modGain.gain.setTargetAtTime(0.4, audioCtx.currentTime, 0.1);
+                } else {
+                    node.modGain.gain.setTargetAtTime(0.0, audioCtx.currentTime, 0.1);
+                }
+            });
+        }
+
+        btnPlay.addEventListener('click', () => {
+            if (!audioCtx) {
+                initAudio();
+            }
+
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            if (!isPlaying) {
+                isPlaying = true;
+                btnPlay.textContent = "FERMA AUDIO";
+                btnPlay.classList.add('stop');
+            } else {
+                isPlaying = false;
+                btnPlay.textContent = "AVVIA AUDIO";
+                btnPlay.classList.remove('stop');
+                masterGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+                return;
+            }
+            masterGain.gain.setTargetAtTime(parseFloat(masterVolumeInput.value), audioCtx.currentTime, 0.1);
+        });
+
+        scaleSelect.addEventListener('change', (e) => {
+            activeScale = e.target.value;
+            if (synthNodes.length > 0) {
+                updateFrequencies();
+            } else {
+                renderPlanetCards();
+            }
+        });
+
+        masterVolumeInput.addEventListener('input', (e) => {
+            if (masterGain && isPlaying) {
+                masterGain.gain.setTargetAtTime(parseFloat(e.target.value), audioCtx.currentTime, 0.05);
+            }
+        });
+
+        orbitModSelect.addEventListener('change', (e) => {
+            enableAM = e.target.value === 'on';
+            if (synthNodes.length > 0) {
+                updateAMState();
+            }
+        });
+
+        function drawVisualizer() {
+            requestAnimationFrame(drawVisualizer);
+
+            const bufferLength = analyser.frequencyBinCount;
+            const dataArray = new Uint8Array(bufferLength);
+            analyser.getByteTimeDomainData(dataArray);
+
+            canvasCtx.fillStyle = '#06090e';
+            canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+
+            canvasCtx.lineWidth = 2;
+            canvasCtx.strokeStyle = '#58a6ff';
+            canvasCtx.beginPath();
+
+            const sliceWidth = canvas.width * 1.0 / bufferLength;
+            let x = 0;
+
+            for (let i = 0; i < bufferLength; i++) {
+                const v = dataArray[i] / 128.0;
+                const y = v * canvas.height / 2;
+
+                if (i === 0) {
+                    canvasCtx.moveTo(x, y);
+                } else {
+                    canvasCtx.lineTo(x, y);
+                }
+
+                x += sliceWidth;
+            }
+
+            canvasCtx.lineTo(canvas.width, canvas.height / 2);
+            canvasCtx.stroke();
+        }
+
+        renderPlanetCards();
+
+        /* GESTIONE FORM ALLEGATI MULTIPLI */
+        let dt = new DataTransfer();
+        const fileInput = document.getElementById('attachment');
+        const dropArea = document.getElementById('drop-area');
+        const fileListContainer = document.getElementById('file-list');
+        const uploadForm = document.getElementById('uploadForm');
+
+        fileInput.addEventListener('change', function(e) {
+            addFiles(fileInput.files);
+        });
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropArea.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropArea.classList.add('dragover');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropArea.addEventListener(eventName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropArea.classList.remove('dragover');
+            }, false);
+        });
+
+        dropArea.addEventListener('drop', (e) => {
+            const droppedFiles = e.dataTransfer.files;
+            addFiles(droppedFiles);
+        }, false);
+
+        function addFiles(files) {
+            for (let i = 0; i < files.length; i++) {
+                dt.items.add(files[i]);
+            }
+            fileInput.files = dt.files;
+            renderFileList();
+        }
+
+        function renderFileList() {
+            fileListContainer.innerHTML = '';
+            for (let i = 0; i < dt.files.length; i++) {
+                let li = document.createElement('li');
+                li.textContent = dt.files[i].name;
+
+                let removeBtn = document.createElement('button');
+                removeBtn.textContent = 'Rimuovi';
+                removeBtn.type = 'button';
+                removeBtn.onclick = (function(index) {
+                    return function() {
+                        dt.items.remove(index);
+                        fileInput.files = dt.files;
+                        renderFileList();
+                    };
+                })(i);
+
+                li.appendChild(removeBtn);
+                fileListContainer.appendChild(li);
+            }
+        }
+
+        uploadForm.addEventListener('submit', function(e) {
+            fileInput.files = dt.files;
+        });
+
+        /* LENTE DI INGRANDIMENTO */
+        function initMagnifier(imgID, glassID, zoom) {
+            const img = document.getElementById(imgID);
+            const glass = document.getElementById(glassID);
+
+            if (!img || !glass) return;
+
+            glass.style.backgroundImage = "url('" + img.src + "')";
+            glass.style.backgroundRepeat = "no-repeat";
+
+            img.onmousemove = moveMagnifier;
+            glass.onmousemove = moveMagnifier;
+            
+            img.onmouseenter = () => {
+                glass.style.backgroundImage = "url('" + img.src + "')";
+                glass.style.backgroundSize = (img.width * zoom) + "px " + (img.height * zoom) + "px";
+                glass.style.display = "block";
+            };
+            img.onmouseleave = () => {
+                glass.style.display = "none";
+            };
+
+            function moveMagnifier(e) {
+                e.preventDefault();
+                const pos = getCursorPos(e);
+                let x = pos.x;
+                let y = pos.y;
+
+                if (x > img.width - (glass.offsetWidth / (zoom * 2))) {
+                    x = img.width - (glass.offsetWidth / (zoom * 2));
+                }
+                if (x < glass.offsetWidth / (zoom * 2)) {
+                    x = glass.offsetWidth / (zoom * 2);
+                }
+                if (y > img.height - (glass.offsetHeight / (zoom * 2))) {
+                    y = img.height - (glass.offsetHeight / (zoom * 2));
+                }
+                if (y < glass.offsetHeight / (zoom * 2)) {
+                    y = glass.offsetHeight / (zoom * 2);
+                }
+
+                glass.style.left = (x - (glass.offsetWidth / 2)) + "px";
+                glass.style.top = (y - (glass.offsetHeight / 2)) + "px";
+                glass.style.backgroundPosition = "-" + ((x * zoom) - (glass.offsetWidth / 2)) + "px -" + ((y * zoom) - (glass.offsetHeight / 2)) + "px";
+            }
+
+            function getCursorPos(e) {
+                e = e || window.event;
+                const a = img.getBoundingClientRect();
+                const x = e.clientX - a.left;
+                const y = e.clientY - a.top;
+                return { x: x, y: y };
+            }
+        }
+
+        /* MODALE SCHERMO INTERO */
+        function openModal(src) {
+            const modal = document.getElementById("imageModal");
+            const modalImg = document.getElementById("imgModalTarget");
+            modal.style.display = "flex";
+            modalImg.src = src;
+        }
+
+        function closeModal() {
+            const modal = document.getElementById("imageModal");
+            modal.style.display = "none";
+        }
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                closeModal();
+                closeViewer();
+            }
+        });
+    </script>
+
+</body>
+</html>
