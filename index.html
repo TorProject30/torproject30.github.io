@@ -121,6 +121,80 @@
             text-align: center;
         }
 
+
+        /* ===== SELETTORE LINGUA + GOOGLE TRANSLATE (UI nativa, banner Google nascosto) ===== */
+        .lang-switcher-position {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            left: 15px;
+            z-index: 100;
+            user-select: none;
+        }
+        .lang-switcher {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+            padding: 3px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+        }
+        .lang-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 3px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+        }
+        .lang-btn:hover { color: var(--accent-color); }
+        .lang-btn:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 1px; }
+        .lang-btn.active {
+            color: #fff;
+            background-color: var(--accent-dim);
+            border-color: var(--accent-color);
+        }
+        .lang-note {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            white-space: nowrap;
+            font-size: 10px;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+        .lang-note.visible { display: block; }
+        @media (max-width: 768px) {
+            .lang-switcher-position {
+                position: relative;
+                top: 0;
+                left: 0;
+                transform: none;
+                margin-bottom: 12px;
+            }
+            .lang-note { position: static; margin-top: 4px; text-align: center; }
+        }
+
+        /* Nasconde barra, tooltip e widget originali di Google Translate */
+        #google_translate_element { display: none !important; }
+        iframe.skiptranslate,
+        .goog-te-banner-frame,
+        .goog-te-balloon-frame,
+        #goog-gt-tt,
+        .goog-tooltip,
+        .goog-tooltip:hover { display: none !important; visibility: hidden !important; }
+        body { top: 0 !important; position: static !important; }
+        .goog-text-highlight { background: none !important; box-shadow: none !important; }
+        font { background: none !important; box-shadow: none !important; }
+
         .brand-header-container {
             position: relative;
             display: flex;
@@ -884,8 +958,19 @@
 <body>
 
     <header>
+        <!-- SELETTORE LINGUA (IT / EN / ES) -->
+        <div class="lang-switcher-position notranslate" translate="no">
+            <div class="lang-switcher" role="group" aria-label="Lingua / Language / Idioma">
+                <button type="button" class="lang-btn active" data-lang="it" lang="it" title="Italiano" onclick="setSiteLanguage('it')">IT</button>
+                <button type="button" class="lang-btn" data-lang="en" lang="en" title="English" onclick="setSiteLanguage('en')">EN</button>
+                <button type="button" class="lang-btn" data-lang="es" lang="es" title="Español" onclick="setSiteLanguage('es')">ES</button>
+            </div>
+            <div class="lang-note" id="lang-note"></div>
+        </div>
+        <div id="google_translate_element"></div>
+
         <!-- CONTATORE VISITE CLOUD CONDIVISO -->
-        <div class="header-counter-position">
+        <div class="header-counter-position notranslate" translate="no">
             <div class="visite-totali-box">
                 <div class="visite-totali-header">Visite:</div>
                 <div class="visite-totali-digits" id="counter-digits">
@@ -915,7 +1000,7 @@
                 <circle cx="84" cy="46" r="7.5" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="1.5,1.5" />
             </svg>
 
-            <div class="logo">Torus<span>Project</span></div>
+            <div class="logo notranslate" translate="no">Torus<span>Project</span></div>
             <div class="symbol-separator">━━━━ ❖ ━━━━</div>
         </div>
         
@@ -1722,7 +1807,7 @@
     </div>
 
     <footer>
-        <div class="footer-symbols">🜁 🜂 🜃 🜄</div>
+        <div class="footer-symbols notranslate" translate="no">🜁 🜂 🜃 🜄</div>
         <p>&copy; 2026 TorusProject &bull; Studio e Divulgazione Scientifica Indipendente.</p>
     </footer>
 
@@ -1732,6 +1817,119 @@
 
     <!-- Dati KML incorporati (generati con converti-kml.html): permettono di vedere le mappe anche aprendo il sito dal disco -->
     <script src="kml-data.js"></script>
+
+    <script>
+        // ===== TRADUZIONE PAGINA: ITALIANO / ENGLISH / ESPAÑOL (motore Google Translate) =====
+        const SITE_LANGS = ['it', 'en', 'es'];
+        const LANG_NOTES = {
+            en: 'Machine-translated from Italian',
+            es: 'Traducción automática del italiano'
+        };
+
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'it',
+                includedLanguages: 'it,en,es',
+                autoDisplay: false
+            }, 'google_translate_element');
+            applySavedLanguage();
+        }
+
+        function getSavedLanguage() {
+            try {
+                const l = localStorage.getItem('torus_lang');
+                if (SITE_LANGS.includes(l)) return l;
+            } catch (e) {}
+            const m = document.cookie.match(/googtrans=\/it\/(en|es)/);
+            return m ? m[1] : 'it';
+        }
+
+        function clearTranslateCookie() {
+            const exp = 'expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+            document.cookie = 'googtrans=; ' + exp;
+            document.cookie = 'googtrans=; ' + exp + '; domain=' + location.hostname;
+            document.cookie = 'googtrans=; ' + exp + '; domain=.' + location.hostname;
+        }
+
+        function updateLangUI(lang) {
+            document.querySelectorAll('.lang-btn').forEach(b => {
+                const on = b.dataset.lang === lang;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            const note = document.getElementById('lang-note');
+            if (note) {
+                note.textContent = LANG_NOTES[lang] || '';
+                note.classList.toggle('visible', !!LANG_NOTES[lang]);
+            }
+            document.documentElement.setAttribute('lang', lang);
+        }
+
+        function setSiteLanguage(lang) {
+            if (!SITE_LANGS.includes(lang)) return;
+            try { localStorage.setItem('torus_lang', lang); } catch (e) {}
+            updateLangUI(lang);
+
+            const combo = document.querySelector('select.goog-te-combo');
+            if (!combo) {
+                const note = document.getElementById('lang-note');
+                if (location.protocol === 'file:') {
+                    // Il widget di Google non funziona aprendo il file dal disco
+                    if (note) {
+                        note.textContent = 'Traduzione attiva solo con il sito online';
+                        note.classList.add('visible');
+                    }
+                    return;
+                }
+                // Metodo di riserva: cookie di Google Translate + ricarica pagina
+                if (lang === 'it') {
+                    clearTranslateCookie();
+                } else {
+                    const c = 'googtrans=/it/' + lang + '; path=/';
+                    document.cookie = c;
+                    document.cookie = c + '; domain=' + location.hostname;
+                }
+                location.reload();
+                return;
+            }
+            if (lang === 'it') {
+                // Ripristino dell'originale italiano
+                clearTranslateCookie();
+                const hasIt = Array.from(combo.options).some(o => o.value === 'it');
+                if (hasIt) {
+                    combo.value = 'it';
+                    combo.dispatchEvent(new Event('change'));
+                } else {
+                    location.reload();
+                }
+                return;
+            }
+            combo.value = lang;
+            combo.dispatchEvent(new Event('change'));
+        }
+
+        function applySavedLanguage() {
+            const lang = getSavedLanguage();
+            updateLangUI(lang);
+            if (lang === 'it') return;
+            let tries = 0;
+            const t = setInterval(() => {
+                const combo = document.querySelector('select.goog-te-combo');
+                if (combo) {
+                    clearInterval(t);
+                    if (combo.value !== lang) {
+                        combo.value = lang;
+                        combo.dispatchEvent(new Event('change'));
+                    }
+                } else if (++tries > 40) {
+                    clearInterval(t);
+                }
+            }, 250);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => updateLangUI(getSavedLanguage()));
+    </script>
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async defer></script>
 
     <script>
         // GESTIONE VISIBILITA' CAPITOLI PIEGHEVOLI
