@@ -1436,7 +1436,7 @@
                 <p style="margin-bottom: 20px;">Inserisci un termine o concetto gurdjieffiano (es. <em>Kondur</em>, <em>Luna</em>, <em>Kundabuffer</em>) per estrarre il contesto testuale e le correlazioni con la scienza contemporanea.</p>
 
                 <div style="display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap;">
-                    <input type="text" id="belzebu-search-input" class="form-control" style="flex: 1; min-width: 200px;" placeholder="Cerca nel testo (es. Kondur, Luna, Kundabuffer)...">
+                    <input type="text" id="belzebu-search-input" class="form-control" style="flex: 1; min-width: 200px;" placeholder="Cerca nel testo (es. Kondur, Luna, Kundabuffer, moon, órgano)...">
                     <button class="btn-action" onclick="runBelzebuSearch()">🔍 Cerca Concetto</button>
                 </div>
 
@@ -1457,6 +1457,7 @@
                             <th>Corrispettivo Scientifico Moderno</th>
                             <th>Ambito di Studio</th>
                             <th>Note di Sintesi</th>
+                            <th>Termine nel libro (EN / ES)</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1465,30 +1466,35 @@
                             <td>Protopianeta Theia / Impatto Gigante</td>
                             <td>Astrofisica / Geologia</td>
                             <td>Collisione proto-terrestre Adeana che ha dato origine all'anello di accrezione della Luna.</td>
+                            <td class="notranslate" translate="no" style="white-space: nowrap;">EN: <strong>comet Kondoor</strong><br>ES: <strong>cometa Kondoor</strong></td>
                         </tr>
                         <tr class="clickable-row" onclick="quickBelzebuSearch('Luna')">
                             <td style="font-weight: bold; color: var(--accent-color);">Formazione della Luna</td>
                             <td>Accrezione e Limite di Roche</td>
                             <td>Meccanica Celeste</td>
                             <td>Aggregazione dei detriti nell'orbita geocentrica e stabilizzazione dell'asse terrestre.</td>
+                            <td class="notranslate" translate="no" style="white-space: nowrap;">EN: <strong>Moon</strong><br>ES: <strong>Luna</strong></td>
                         </tr>
                         <tr class="clickable-row" onclick="quickBelzebuSearch('Kundabuffer')">
                             <td style="font-weight: bold; color: var(--accent-color);">Organo Kundabuffer</td>
                             <td>Bias Cognitivi / Circuito Dopaminergico</td>
                             <td>Biologia Evolutiva / Neuroscienze</td>
                             <td>Filtro percettivo, ricerca di gratificazione immediata e cristallizzazione ereditaria degli automatismi.</td>
+                            <td class="notranslate" translate="no" style="white-space: nowrap;">EN: <strong>organ Kundabuffer</strong><br>ES: <strong>órgano Kundabuffer</strong></td>
                         </tr>
                         <tr class="clickable-row" onclick="quickBelzebuSearch('Tricerebrale')">
                             <td style="font-weight: bold; color: var(--accent-color);">Esseri Tricerebrali</td>
                             <td>Sistemi Istintivo, Limbico e Neocorticale</td>
                             <td>Neurobiologia / Sistemica</td>
                             <td>Architettura a tre centri di elaborazione chiamata a funzionare in coerenza armonica.</td>
+                            <td class="notranslate" translate="no" style="white-space: nowrap;">EN: <strong>three-brained beings</strong><br>ES: <strong>seres tricerebrales</strong></td>
                         </tr>
                         <tr class="clickable-row" onclick="quickBelzebuSearch('Ilnosoparno')">
                             <td style="font-weight: bold; color: var(--accent-color);">Processo Ilnosoparno</td>
                             <td>Equilibrio Dinamico e Autopoiesi Biosferica</td>
                             <td>Biologia dei Sistemi</td>
                             <td>Condizione di stabilità energetica che favorisce lo sviluppo delle forme viventi complesse.</td>
+                            <td class="notranslate" translate="no" style="white-space: nowrap;">EN: <strong>Ilnosoparno</strong><br>ES: <strong>Ilnosoparno</strong></td>
                         </tr>
                     </tbody>
                 </table>
@@ -2083,34 +2089,72 @@
             }
         ];
 
+        /* TERMINI COME NEL LIBRO (edizioni EN / ES) - modificabili qui con la propria edizione */
+        const BOOK_TERMS = {
+            'Kondur':       { en: 'comet Kondoor',        es: 'cometa Kondoor' },
+            'Luna':         { en: 'Moon',                 es: 'Luna' },
+            'Kundabuffer':  { en: 'organ Kundabuffer',    es: 'órgano Kundabuffer' },
+            'Tricerebrale': { en: 'three-brained beings', es: 'seres tricerebrales' },
+            'Ilnosoparno':  { en: 'Ilnosoparno',          es: 'Ilnosoparno' }
+        };
+
+        /* Parole alternative (IT / EN / ES) con cui si può trovare ogni voce */
+        const SEARCH_ALIASES = {
+            'Kondur':       ['kondoor', 'kondur', 'cometa', 'comet', 'theia', 'giant impact', 'impacto gigante', 'impatto gigante', 'collision', 'colisión', 'collisione'],
+            'Luna':         ['moon', 'lunar', 'lunare', 'satellite', 'satélite', 'roche', 'accretion', 'acreción', 'accrezione'],
+            'Kundabuffer':  ['organ kundabuffer', 'organo kundabuffer', 'cognitive bias', 'sesgo cognitivo', 'sesgos cognitivos', 'bias cognitivi', 'dopamine', 'dopamina', 'dopaminergic', 'dopaminérgico', 'dopaminergico', 'crystallization', 'cristalización', 'cristallizzazione'],
+            'Tricerebrale': ['three-brained', 'three brained', 'three-brained beings', 'tricerebral', 'tricerebrales', 'tricerebrado', 'tricerebrados', 'tricerebrati', 'seres tricerebrales', 'triune brain', 'cerebro triuno', 'cervello trino', 'neocortex', 'neocórtex', 'limbic', 'límbico', 'limbico'],
+            'Ilnosoparno':  ['ilnosoparnian', 'ilnosoparniano', 'ilnosoparniana', 'ilnosoparniana', 'autopoiesis', 'autopoiesi', 'biosphere', 'biosfera', 'dynamic equilibrium', 'equilibrio dinámico', 'equilibrio dinamico']
+        };
+
+        function normalizeSearchText(t) {
+            return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+                .replace(/[-_]/g, ' ').replace(/\s+/g, ' ').trim();
+        }
+
+        function escapeHtml(t) {
+            return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
         function runBelzebuSearch() {
-            const query = document.getElementById('belzebu-search-input').value.trim().toLowerCase();
+            const rawQuery = document.getElementById('belzebu-search-input').value.trim();
+            const query = normalizeSearchText(rawQuery);
             const resultsBox = document.getElementById('belzebu-search-results');
             if (!query) {
                 resultsBox.innerHTML = '<p style="color: var(--text-muted); font-style: italic; margin: 0;">Inserisci una parola chiave per effettuare la ricerca.</p>';
                 return;
             }
 
-            const matches = belzebuDatabase.filter(item => 
-                item.term.toLowerCase().includes(query) || 
-                item.snippet.toLowerCase().includes(query) ||
-                item.science.toLowerCase().includes(query)
-            );
+            const matches = belzebuDatabase.filter(item => {
+                const book = BOOK_TERMS[item.term] || {};
+                const haystack = normalizeSearchText([
+                    item.term,
+                    (SEARCH_ALIASES[item.term] || []).join(' '),
+                    book.en || '', book.es || '',
+                    item.snippet, item.science
+                ].join(' | '));
+                return haystack.includes(query);
+            });
 
             if (matches.length === 0) {
-                resultsBox.innerHTML = `<p style="color: var(--accent-color); margin: 0;">Nessun risultato trovato per "<strong>${query}</strong>". La struttura è pronta per accogliere nuovi dati durante lo sviluppo del saggio.</p>`;
+                resultsBox.innerHTML = `<p style="color: var(--accent-color); margin: 0;">Nessun risultato trovato per "<strong>${escapeHtml(rawQuery)}</strong>". La struttura è pronta per accogliere nuovi dati durante lo sviluppo del saggio.</p>`;
                 return;
             }
 
             let html = '';
             matches.forEach(m => {
+                const book = BOOK_TERMS[m.term];
+                const bookLine = book ? `
+                        <div class="notranslate" translate="no" style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">
+                            📖 EN: <strong style="color: var(--text-main);">${escapeHtml(book.en)}</strong> &nbsp;·&nbsp; ES: <strong style="color: var(--text-main);">${escapeHtml(book.es)}</strong>
+                        </div>` : '';
                 html += `
                     <div style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color);">
                         <div style="font-weight: bold; color: #fff; margin-bottom: 4px;">${m.chapter} &bull; <span style="color: var(--accent-color);">${m.term}</span></div>
                         <p style="font-size: 13px; color: var(--text-main); margin: 4px 0;"><em>"${m.snippet}"</em></p>
                         <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">
                             <strong>Correlazione Scientifica:</strong> <span style="color: var(--accent-color);">${m.science}</span> — ${m.desc}
-                        </div>
+                        </div>${bookLine}
                     </div>
                 `;
             });
