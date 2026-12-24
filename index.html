@@ -2223,26 +2223,38 @@
             }
         }
 
-        // GESTIONE CONTEGGIO VISITE CLOUD CONDIVISO (Incrementa a ogni accesso o F5 da qualsiasi dispositivo)
+        // GESTIONE CONTEGGIO VISITE CLOUD CONDIVISO
+        // Conta una sola volta per browser/dispositivo (non più a ogni F5 o ricarica):
+        // la prima visita da un browser incrementa il totale e lascia un segno in localStorage;
+        // le visite successive dallo stesso browser leggono solo il totale, senza incrementarlo.
         async function initVisitsCounter() {
             const container = document.getElementById('counter-digits');
             if (!container) return;
 
             const namespace = "torusproject_site_uff";
             const key = "visite_totali";
+            const isFirstVisitThisBrowser = localStorage.getItem('torus_visitor_counted') !== '1';
             let visits;
 
             try {
-                let response = await fetch(`https://api.counterapi.dev/v1/${namespace}/${key}/up`);
+                const endpoint = isFirstVisitThisBrowser
+                    ? `https://api.counterapi.dev/v1/${namespace}/${key}/up`   // nuovo visitatore: incrementa
+                    : `https://api.counterapi.dev/v1/${namespace}/${key}`;      // visitatore già contato: solo lettura
+                let response = await fetch(endpoint);
                 if (response.ok) {
                     let data = await response.json();
                     visits = data.count;
+                    if (isFirstVisitThisBrowser) localStorage.setItem('torus_visitor_counted', '1');
                 } else {
                     throw new Error("API non disponibile");
                 }
             } catch (error) {
-                visits = parseInt(localStorage.getItem('torus_visits_fallback') || '3', 10) + 1;
-                localStorage.setItem('torus_visits_fallback', visits);
+                visits = parseInt(localStorage.getItem('torus_visits_fallback') || '3', 10);
+                if (isFirstVisitThisBrowser) {
+                    visits += 1;
+                    localStorage.setItem('torus_visits_fallback', visits);
+                    localStorage.setItem('torus_visitor_counted', '1');
+                }
             }
 
             const countStr = String(visits).padStart(6, '0');
